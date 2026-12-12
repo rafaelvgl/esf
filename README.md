@@ -75,3 +75,27 @@ Os arquivos `.json` são gerados a partir das planilhas do sistema. `os.csv` e `
 ## Sem configuração
 
 Com `firebase-config.js` vazio, o painel abre em modo de teste: lê uma pasta `data/` ao lado do `index.html` e guarda as equipes só no navegador. Serve para conferir no próprio computador, nunca para publicar.
+
+## Carga automática dos relatórios (pasta `etl/`)
+
+Leitores em Python dos PDFs que chegam pelo Teams. Cada um reconhece o relatório pelo código impresso no cabeçalho.
+
+| Relatório | Leitor | Dataset no Firestore | Conferência feita com o PDF de 12/12/2026 |
+|---|---|---|---|
+| ESR06015, follow-up de pedidos | `etl/parsers/esr06015.py` | `materiais` | 1.247 linhas, nenhuma divergência linha a linha |
+| MIR01570, orçamento | `etl/parsers/mir01570.py` | `orcamento` (quantidade acima de zero) | soma dos itens = Total Geral 5.324.114,53; os 69 centros de custo batem |
+| MIR01550, atividades por equipe | `etl/parsers/mir01550.py` | `atividades_equipe` | 2.095 atividades; durações e pessoas batem com o Total Geral |
+
+O MIR01550 lê as colunas pelo cabeçalho, então continua funcionando quando passar a trazer Nr. Os e Horas Gastas. O relatório de apontamentos ainda não existe; quando chegar, ganha um leitor em `etl/parsers/registro.py`.
+
+Os dados **não** vão para este repositório, que é público. Ficam num repositório privado (ex.: `esf-dados`), com uma pasta por data (`AAAA-MM-DD/CODIGO.json`) e o arquivo `ids_orcamento.json`, que mantém o id `o#####` de cada linha do orçamento igual de uma carga para outra. O modelo do workflow desse repositório está em `etl/modelo-workflow-esf-dados.yml`.
+
+```
+pip install -r etl/requirements.txt
+python -m etl.extrair relatorios/*.pdf --saida ../esf-dados      # grava os JSON do dia
+python -m etl.carregar_firestore ../esf-dados --simular           # mostra o que gravaria
+```
+
+`carregar_firestore` grava `materiais`, `orcamento`, `atividades_equipe` e `mudancas` (o que mudou desde o relatório anterior: materiais novos ou com situação nova, itens novos no orçamento, atividades novas por equipe), no mesmo formato da página de carga.
+
+O workflow `Teste da conexão com o Firebase` grava, lê e apaga três linhas fictícias em `esf2627_etl_teste`, para conferir o secret sem usar dados da usina.

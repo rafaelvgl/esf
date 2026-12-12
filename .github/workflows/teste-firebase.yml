@@ -1,0 +1,22 @@
+name: Teste da conexão com o Firebase
+# Usa o secret FIREBASE_SERVICE_ACCOUNT só para gravar, ler e apagar 3 linhas fictícias
+# em esf2627_etl_teste. Nenhum dado da usina passa por este repositório público.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['etl-*']
+    paths: ['etl/**', '.github/workflows/teste-firebase.yml']
+permissions:
+  contents: read
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r etl/requirements.txt
+      - name: Gravar, ler e apagar no Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python -m etl.teste_conexao
