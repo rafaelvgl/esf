@@ -1,0 +1,47 @@
+// Trecho do painel da Entressafra 26/27 para colar DENTRO das regras que o projeto já tem,
+// logo depois da linha "match /databases/{database}/documents {".
+// Não apaga nem muda as regras que já existem.
+// Atenção: no Firestore, basta uma regra liberar para o acesso ser liberado. Se as regras
+// atuais tiverem algo como "match /{document=**} { allow read, write: if true; }",
+// as coleções esf2627_ também ficam abertas, e o login do painel deixa de proteger os dados.
+
+    // Conta Google com e-mail confirmado e presente na lista de liberadas.
+    function esfEmail() {
+      return request.auth.token.email.lower();
+    }
+    function esfUsuario() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/esf2627_usuarios/$(esfEmail()));
+    }
+    function esfAdmin() {
+      return esfUsuario()
+        && get(/databases/$(database)/documents/esf2627_usuarios/$(esfEmail())).data.admin == true;
+    }
+
+    // Lista de contas liberadas. Cada documento tem o e-mail como nome.
+    // admin: true libera a página de carga de dados e o cadastro de contas.
+    match /esf2627_usuarios/{conta} {
+      allow read: if request.auth != null && (conta == esfEmail() || esfAdmin());
+      allow write: if esfAdmin();
+    }
+
+    // Arquivos da semana (follow-up, OS, apontamento, custos, orçamento...).
+    match /esf2627_dados/{dataset} {
+      allow read: if esfUsuario();
+      allow write: if esfAdmin();
+      match /partes/{parte} {
+        allow read: if esfUsuario();
+        allow write: if esfAdmin();
+      }
+    }
+
+    // Equipe digitada em cada linha do orçamento de materiais.
+    match /esf2627_orcamento_equipes/{linha} {
+      allow read: if esfUsuario();
+      allow delete: if esfUsuario() && linha.matches('o[0-9]{5}');
+      allow create, update: if esfUsuario() && linha.matches('o[0-9]{5}')
+        && request.resource.data.keys().hasOnly(['equipe', 'atualizado_em'])
+        && request.resource.data.equipe is string
+        && request.resource.data.equipe.size() <= 20;
+    }

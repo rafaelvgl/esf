@@ -20,7 +20,7 @@ Os arquivos de dados vêm num pacote separado e **não vão para o GitHub**. Ele
 2. Em **Authentication > Método de login**, ative o **Google**.
 3. Em **Authentication > Configurações > Domínios autorizados**, adicione o endereço onde o painel vai ficar, por exemplo `seu-usuario.github.io`.
 4. Em **Configurações do projeto > Seus apps**, adicione um app da Web e copie a configuração do SDK para `firebase-config.js`.
-5. Publique as regras de `firestore.rules` (aba Regras do Firestore, ou `firebase deploy --only firestore:rules`).
+5. Publique as regras. Num projeto novo, use `firestore.rules` inteiro. Num projeto que já tem outras regras (como o "processo"), cole `firestore-trecho-entressafra.rules` dentro das regras atuais, sem apagar as que já existem.
 6. Crie o seu acesso de administrador à mão, uma vez só: no Firestore, crie a coleção `esf2627_usuarios` com um documento cujo **ID é o seu e-mail Google em minúsculas** e um campo `admin` do tipo booleano igual a `true`.
 
 ### O que as regras permitem
