@@ -13,9 +13,12 @@
     excecoes: { url: 'data/excecoes.json' },
     atividades: { url: 'data/atividades.json' },
     equipes: { url: 'data/equipes.json' },
-    orc_equipes: { store: 'orcamento_equipes' }
+    comissionamento: { url: 'data/comissionamento.json' },
+    seguranca: { url: 'data/seguranca.json' },
+    orc_equipes: { store: 'orcamento_equipes' },
+    comiss_status: { store: 'comissionamento_status' }
   };
-  const PARAMS_PADRAO = { periodo: 'esf', feriados: 'todos', o_setor: '', o_equipe: '', o_sit: '' };
+  const PARAMS_PADRAO = { periodo: 'esf', feriados: 'todos', o_setor: '', o_equipe: '', o_sit: '', cm_tipo: '', cm_area: '', cm_sit: '' };
 
   const fontes = {};            // id -> {status, data, error}
   const calcs = {};             // id -> spec
