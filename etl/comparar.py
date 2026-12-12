@@ -37,8 +37,10 @@ def materiais(atual, ant):
     for r in atual['rows']:
         a = antes.get(r['linha'])
         r = dict(r, rel_atual=atual['data_relatorio'], rel_anterior=(ant or {}).get('data_relatorio', ''))
-        r['grupo_ant'] = a['grupo'] if a else ''
-        r['situacao_ant'] = a['situacao'] if a else ''
+        # sem relatório anterior (primeira carga), a linha conta como igual a ela mesma
+        base = a if a else (None if ant else r)
+        r['grupo_ant'] = base['grupo'] if base else ''
+        r['situacao_ant'] = base['situacao'] if base else ''
         r['mudanca'] = 'novo' if (ant and not a) else ('mudou' if a and a['situacao'] != r['situacao'] else 'igual')
         if r['mudanca'] != 'igual':
             eventos.append({'tipo': 'material_' + r['mudanca'], 'chave': r['linha'], 'descricao': r['descricao'],
