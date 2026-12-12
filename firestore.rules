@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Conta Google com e-mail confirmado e presente na lista de liberadas.
+    function email() {
+      return request.auth.token.email.lower();
+    }
+    function usuario() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/esf2627_usuarios/$(email()));
+    }
+    function admin() {
+      return usuario()
+        && get(/databases/$(database)/documents/esf2627_usuarios/$(email())).data.admin == true;
+    }
+
+    // Lista de contas liberadas. Cada documento tem o e-mail como nome.
+    // admin: true libera a página de carga de dados e o cadastro de contas.
+    match /esf2627_usuarios/{conta} {
+      allow read: if request.auth != null && (conta == email() || admin());
+      allow write: if admin();
+    }
+
+    // Arquivos da semana (follow-up, OS, apontamento, custos, orçamento...).
+    match /esf2627_dados/{dataset} {
+      allow read: if usuario();
+      allow write: if admin();
+      match /partes/{parte} {
+        allow read: if usuario();
+        allow write: if admin();
+      }
+    }
+
+    // Equipe digitada em cada linha do orçamento de materiais.
+    match /esf2627_orcamento_equipes/{linha} {
+      allow read: if usuario();
+      allow delete: if usuario() && linha.matches('o[0-9]{5}');
+      allow create, update: if usuario() && linha.matches('o[0-9]{5}')
+        && request.resource.data.keys().hasOnly(['equipe', 'atualizado_em'])
+        && request.resource.data.equipe is string
+        && request.resource.data.equipe.size() <= 20;
+    }
+
+    // Todo o resto fica fechado.
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}

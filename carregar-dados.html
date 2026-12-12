@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Carregar dados – Entressafra 26/27</title>
+<style>
+:root { color-scheme: dark; --bg: #111418; --panel: #181c22; --fg: #e8eaed; --muted: #9aa3ad; --line: #2a3039; --ok: #3fbf7f; --bad: #f0606a; --warn: #e8a33d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14.5px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 28px 0 8px; }
+p { margin: 0 0 12px; } .muted { color: var(--muted); } .warn { color: var(--warn); } .ok { color: var(--ok); } .bad { color: var(--bad); }
+a { color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 0 0 16px; }
+button, input { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; }
+button { cursor: pointer; } button.prim { background: var(--fg); color: var(--bg); } button:disabled { opacity: .5; cursor: default; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+[hidden] { display: none !important; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3-dsv@3.0.1/dist/d3-dsv.min.js"></script>
+<script src="firebase-config.js"></script>
+</head>
+<body>
+<main>
+  <h1>Carregar dados do painel</h1>
+  <p class="muted">Entressafra 26/27 – Rondon. Só contas com permissão de administrador usam esta página. <a href="./">Voltar ao painel</a></p>
+  <p class="warn" id="msg" hidden></p>
+
+  <div class="card" id="login" hidden>
+    <p>Entre com a sua conta Google.</p>
+    <button class="prim" id="btn-entrar">Entrar com Google</button>
+  </div>
+
+  <div id="admin" hidden>
+    <p class="linha muted"><span id="email"></span><button id="btn-sair">Sair</button></p>
+
+    <h2>Arquivos da semana</h2>
+    <div class="card">
+      <p class="muted">Escolha um ou mais arquivos. O nome do arquivo diz para qual aba ele vai (por exemplo <code>materiais.json</code> ou <code>os.csv</code>). Cada arquivo substitui por inteiro o que estava antes.</p>
+      <p class="linha"><input type="file" id="arquivos" multiple accept=".json,.csv"><button class="prim" id="btn-enviar" disabled>Enviar</button></p>
+      <table><thead><tr><th>Arquivo</th><th>Vai para</th><th class="n">Linhas</th><th>Situação</th></tr></thead><tbody id="fila"></tbody></table>
+    </div>
+
+    <h2>O que está carregado</h2>
+    <div class="card">
+      <table><thead><tr><th>Dado</th><th class="n">Linhas</th><th>Arquivo</th><th>Atualizado em</th><th>Por</th></tr></thead><tbody id="carregados"></tbody></table>
+    </div>
+
+    <h2>Contas liberadas</h2>
+    <div class="card">
+      <p class="muted">Só as contas desta lista abrem o painel. Administradores também carregam dados e liberam contas.</p>
+      <p class="linha"><input type="email" id="novo-email" placeholder="email@gmail.com" size="30"><label><input type="checkbox" id="novo-admin"> administrador</label><button id="btn-liberar">Liberar conta</button></p>
+      <table><thead><tr><th>E-mail</th><th>Tipo</th><th></th></tr></thead><tbody id="usuarios"></tbody></table>
+    </div>
+  </div>
+</main>
+<script type="module">
+import * as F from './fb-comum.js';
+
+const NOMES = {
+  materiais: 'Follow-up de materiais', orcamento: 'Orçamento de materiais', os: 'Ordens de serviço',
+  apontamento: 'Apontamento de horas', custos: 'Custos', custos_materiais: 'Custos de materiais',
+  alocacao: 'Alocação da mão de obra', excecoes: 'Calendário de exceções', atividades: 'Serviços (relação do Zé)', equipes: 'Equipes'
+};
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtN = (n) => Number(n || 0).toLocaleString('pt-BR');
+function msg(t, cls) { const m = $('msg'); m.textContent = t || ''; m.className = cls || 'warn'; m.hidden = !t; }
+let usuarioAtual = null;
+let fila = [];
+
+function idDoArquivo(nome) {
+  const base = nome.toLowerCase().replace(/\.(json|csv)$/, '').replace(/[-\s]+/g, '_');
+  return NOMES[base] ? base : null;
+}
+async function lerArquivo(f) {
+  const t = await f.text();
+  if (/\.csv$/i.test(f.name)) {
+    const sep = (t.split('\n')[0].match(/;/g) || []).length > (t.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+    return Array.from(d3.dsvFormat(sep).parse(t.replace(/^﻿/, '')));
+  }
+  const j = JSON.parse(t);
+  const rows = Array.isArray(j) ? j : j.rows;
+  if (!Array.isArray(rows)) throw new Error('JSON sem lista de linhas');
+  return rows;
+}
+function desenharFila() {
+  $('fila').innerHTML = fila.map((x) => `<tr><td>${esc(x.arquivo)}</td><td>${x.id ? esc(NOMES[x.id]) : '<span class="bad">nome não reconhecido</span>'}</td><td class="n">${x.rows ? fmtN(x.rows.length) : ''}</td><td class="${x.cls || 'muted'}">${esc(x.sit)}</td></tr>`).join('');
+  $('btn-enviar').disabled = !fila.some((x) => x.id && x.rows && x.sit === 'Pronto para enviar');
+}
+$('arquivos').addEventListener('change', async (ev) => {
+  fila = [];
+  for (const f of ev.target.files) {
+    const x = { arquivo: f.name, id: idDoArquivo(f.name), sit: '', cls: '' };
+    if (x.id) {
+      try { x.rows = await lerArquivo(f); x.sit = 'Pronto para enviar'; }
+      catch (e) { x.sit = 'Não consegui ler: ' + e.message; x.cls = 'bad'; }
+    } else x.sit = 'Renomeie o arquivo para um dos nomes da lista abaixo';
+    fila.push(x);
+  }
+  desenharFila();
+});
+$('btn-enviar').addEventListener('click', async () => {
+  $('btn-enviar').disabled = true;
+  for (const x of fila) {
+    if (!x.id || !x.rows || x.sit !== 'Pronto para enviar') continue;
+    x.sit = 'Enviando...'; x.cls = 'muted'; desenharFila();
+    try {
+      const partes = await F.gravarDataset(x.id, x.rows, { arquivo: x.arquivo, por: usuarioAtual.email });
+      x.sit = `Enviado (${partes} parte${partes > 1 ? 's' : ''})`; x.cls = 'ok';
+    } catch (e) { console.error(e); x.sit = 'Falhou: ' + (e.code || e.message); x.cls = 'bad'; }
+    desenharFila();
+  }
+  carregarListas();
+});
+
+async function carregarListas() {
+  try {
+    const ds = await F.listarDatasets();
+    const porId = Object.fromEntries(ds.map((d) => [d.id, d]));
+    $('carregados').innerHTML = Object.keys(NOMES).map((id) => {
+      const d = porId[id];
+      const quando = d && d.atualizado_em && d.atualizado_em.toDate ? d.atualizado_em.toDate().toLocaleString('pt-BR') : '';
+      return `<tr><td>${esc(NOMES[id])}<br><span class="muted">${id}</span></td><td class="n">${d ? fmtN(d.linhas) : '<span class="warn">vazio</span>'}</td><td>${esc(d && d.arquivo)}</td><td>${esc(quando)}</td><td>${esc(d && d.por)}</td></tr>`;
+    }).join('');
+    const us = await F.listarUsuarios();
+    us.sort((a, b) => a.email.localeCompare(b.email));
+    $('usuarios').innerHTML = us.map((u) => `<tr><td>${esc(u.email)}</td><td>${u.admin ? 'administrador' : 'leitura e equipes'}</td><td>${u.email === usuarioAtual.email.toLowerCase() ? '' : `<button data-remover="${esc(u.email)}">Tirar acesso</button>`}</td></tr>`).join('');
+  } catch (e) { console.error(e); msg('Não consegui ler as listas: ' + (e.code || e.message), 'bad'); }
+}
+$('usuarios').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-remover]'); if (!b) return;
+  const email = b.getAttribute('data-remover');
+  if (!confirm('Tirar o acesso de ' + email + '?')) return;
+  try { await F.removerUsuario(email); carregarListas(); } catch (e) { msg('Não consegui tirar o acesso: ' + (e.code || e.message), 'bad'); }
+});
+$('btn-liberar').addEventListener('click', async () => {
+  const email = $('novo-email').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('Digite um e-mail válido.'); return; }
+  try { await F.liberarUsuario(email, $('novo-admin').checked); $('novo-email').value = ''; $('novo-admin').checked = false; msg(''); carregarListas(); }
+  catch (e) { msg('Não consegui liberar: ' + (e.code || e.message), 'bad'); }
+});
+$('btn-entrar').addEventListener('click', async () => { try { await F.entrar(); } catch (e) { msg('Não foi possível entrar (' + (e.code || e.message) + ').', 'bad'); } });
+$('btn-sair').addEventListener('click', async () => { await F.sair(); location.reload(); });
+
+if (!F.configurado) {
+  msg('Preencha o firebase-config.js antes de usar esta página.');
+} else {
+  F.aoMudarUsuario(async (u) => {
+    usuarioAtual = u;
+    if (!u) { $('login').hidden = false; $('admin').hidden = true; return; }
+    $('login').hidden = true;
+    const p = await F.perfil(u.email);
+    if (!p || !p.admin) { msg('A conta ' + u.email + ' não é administradora deste painel.', 'bad'); $('admin').hidden = true; $('login').hidden = false; return; }
+    msg('');
+    $('email').textContent = u.email;
+    $('admin').hidden = false;
+    carregarListas();
+  });
+}
+</script>
+</body>
+</html>

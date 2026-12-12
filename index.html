@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Entressafra 26/27 – Rondon</title>
+<style>
+:root {
+  color-scheme: dark;
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --color-bg: #111418; --color-panel: #181c22; --color-fg: #e8eaed; --color-fg-muted: #9aa3ad;
+  --color-border-line: #2a3039; --color-ok: #3fbf7f; --color-bad: #f0606a; --color-warn: #e8a33d;
+  --cds-border: #2a3039; --cds-text-secondary: #9aa3ad; --cds-surface-popover: #20252d; --cds-shadow-popover: 0 6px 20px rgba(0,0,0,.45);
+  --cds-chart-axis: #4a525d; --cds-chart-grid: #262c34; --cds-chart-muted: #5d6672; --cds-chart-reference: #8a93a0; --cds-chart-status-critical: #f0606a;
+  --cds-font-size-caption: 12.5px; --cds-font-size-body: 14.5px; --cds-font-size-heading: 17px; --cds-font-size-title: 28px; --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 20px; --cds-gap-xl: 28px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 16px; --cds-radius: 8px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+.ent { max-width: 1400px; margin: 0 auto; padding: 20px 16px 48px; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 6px; padding: 6px 8px; max-width: 100%; }
+.dash-skeleton { color: var(--color-fg-muted); }
+.aviso-fb { font-size: var(--cds-font-size-caption); color: var(--color-warn); margin: 0 0 var(--cds-gap-sm); }
+.login { max-width: 420px; margin: 48px auto; padding: 24px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-panel); }
+.login h2 { margin: 0 0 8px; font-size: 18px; }
+.login p { color: var(--color-fg-muted); margin: 0 0 16px; }
+.login button, .usuario button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--color-fg); color: var(--color-bg, #111); padding: 8px 16px; }
+.usuario button { background: none; color: var(--color-fg-muted); padding: 2px 10px; font-size: var(--cds-font-size-caption); }
+.usuario { display: flex; gap: 12px; align-items: center; justify-content: flex-end; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 8px; }
+.usuario a { color: var(--color-fg-muted); }
+.login-msg { color: var(--color-warn) !important; }
+body.sem-login .ent-tabs, body.sem-login [data-tab-panel], body.sem-login main section.aba { display: none !important; }
+a { color: #7fb0ff; }
+@media (max-width: 640px) { .ent { padding: 12px 10px 40px; } .ent .card .big { font-size: 22px; } }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="dash-lite.js"></script>
+</head>
+<body class="sem-login">
+<style>
+.ent { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.ent h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.ent h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.ent .sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); }
+.ent .lead { font-size: var(--cds-font-size-body); margin: var(--cds-gap-sm) 0 0; max-width: 76ch; }
+.ent-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); }
+.ent-tabs button { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) var(--cds-pad-md); margin-bottom: -1px; cursor: pointer; }
+.ent-tabs button:hover { color: var(--color-fg); }
+.ent-tabs button.on { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.ent .aba { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.ent .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.ent .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.ent .card .lbl { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ent .card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ent .card .delta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+.ent .good { color: var(--color-ok); } .ent .bad { color: var(--color-bad); font-weight: var(--cds-font-weight-medium); } .ent .warn { color: var(--color-warn); font-weight: var(--cds-font-weight-medium); }
+.ent .panel { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.ent .aviso { border-left: 3px solid var(--color-warn); }
+.ent .aviso ol { margin: var(--cds-gap-sm) 0; padding-left: 1.3em; }
+.ent .aviso li { margin: var(--cds-gap-xs) 0; }
+.ent .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-md); }
+.ent .tw { overflow: auto; max-height: 560px; }
+.ent table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.ent th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); position: sticky; top: 0; background: var(--color-panel); white-space: nowrap; z-index: 1; }
+.ent td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.ent th.n, .ent td.n { text-align: right; white-space: nowrap; }
+.ent td.nw { white-space: nowrap; }
+.ent .tblhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-sm); }
+.ent .filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.ent .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+.ent .legend span, .ent .sit { display: inline-flex; align-items: center; gap: 6px; }
+.ent .sit { white-space: nowrap; }
+.ent .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.ent .sw.ln { height: 3px; border-radius: 0; }
+.ent .chart { position: relative; min-height: 240px; }
+.ent .chart svg { display: block; }
+.ent .chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.ent .chart svg text.strong { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+.ent .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); line-height: 1.45; white-space: nowrap; z-index: 5; }
+.ent .muted { color: var(--color-fg-muted); }
+.ent .secao { margin-top: var(--cds-gap-lg); padding-top: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); }
+.ent .filtrobar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); }
+.ent tr.okrow td:first-child { color: var(--color-ok); }
+.ent input.dash-select { min-width: 220px; }
+.ent input.o-eq { font: inherit; width: 7.5em; padding: 2px 6px; border: 1px solid var(--color-border-line); border-radius: 4px; background: var(--color-bg, transparent); color: var(--color-fg); text-transform: uppercase; }
+.ent input.o-eq.erro { border-color: var(--color-bad); }
+@media (max-width: 640px) {
+  .ent table.o-tab thead { display: none; }
+  .ent table.o-tab tr { display: block; padding: var(--cds-pad-sm) 0; border-bottom: 1px solid var(--color-border-line); }
+  .ent table.o-tab td { display: flex; gap: var(--cds-gap-sm); border: 0; padding: 2px 0; text-align: left; }
+  .ent table.o-tab td::before { content: attr(data-l); flex: 0 0 7.5em; color: var(--color-fg-muted); }
+  .ent table.o-tab td > div { display: none; }
+  .ent #o-lista .tw { max-height: none; }
+}
+.ent details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ent details summary { cursor: pointer; color: var(--color-fg); }
+.ent details li { margin: var(--cds-gap-xs) 0; }
+.ent code { font-size: var(--cds-font-size-caption); }
+@media print { .ent-tabs { display: none; } .ent section.aba + section.aba { break-before: page; } .ent .tw { max-height: none; } }
+</style>
+
+<div class="ent">
+  <header id="topo">
+    <h1>Entressafra 26/27 – Rondon</h1>
+    <p class="sub">Painel da gerência industrial para acompanhar a entressafra: materiais, serviços internos e custos. Cada aba é atualizada com os arquivos da semana.</p>
+    <p class="aviso-fb" id="painel-aviso" hidden></p>
+    <p class="usuario" id="usuario" hidden><span id="usuario-email"></span><a id="link-carga" href="carregar-dados.html" hidden>Carregar dados</a><button type="button" id="btn-sair">Sair</button></p>
+    <div class="login" id="login" hidden>
+      <h2>Entrar no painel</h2>
+      <p>O painel é só para contas liberadas. Entre com a sua conta Google.</p>
+      <button type="button" id="btn-entrar">Entrar com Google</button>
+      <p class="login-msg" id="login-msg" hidden></p>
+    </div>
+    <nav class="ent-tabs" role="tablist" aria-label="Abas do painel">
+      <button type="button" role="tab" class="on" aria-selected="true" data-tab="materiais">Follow-up de materiais</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="cronograma">Cronograma de serviços</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="custos">Custos</button>
+    </nav>
+  </header>
+
+  <section class="aba" id="materiais" data-tab-panel>
+    <div id="o-topo">
+      <h2>Materiais do orçamento por equipe</h2>
+      <p class="sub">Orçamento MIR01570 do José, emitido em 12/12/2026: só as linhas com quantidade acima de zero, separadas por setor. A situação vem do follow-up de materiais e se atualiza sozinha quando um follow-up novo é carregado.</p>
+      <p class="lead"><b data-draw="o-k-linhas" class="dash-skeleton">—</b> linhas compradas, somando <b data-draw="o-k-valor" class="dash-skeleton">—</b>. Pelo follow-up, <b data-draw="o-k-chegou" class="dash-skeleton">—</b> já chegaram, <b data-draw="o-k-caminho" class="dash-skeleton">—</b> estão a caminho, <b data-draw="o-k-canc" class="dash-skeleton">—</b> aparecem como canceladas e <b data-draw="o-k-sem" class="dash-skeleton">—</b> não têm linha correspondente no follow-up (<span data-draw="o-k-gen">—</span> delas com o código genérico 999999). <b data-draw="o-k-eq" class="dash-skeleton">—</b> linhas já têm equipe.</p>
+    </div>
+
+    <div class="panel" id="o-setores" data-embeddable>
+      <h2>Orçamento por setor</h2>
+      <p class="sub">Setor pela coluna Equipe do orçamento (OM mecânica, OE elétrica, IN instrumentação, MO moenda, DE destilaria, FA fábrica, CA caldeiras, CL caldeiraria, TC tratamento de caldo, LI laboratório, OB civil).</p>
+      <div class="tw">
+        <table data-source="o_setor" data-row-key="setor">
+          <thead><tr><th data-field="setor">Setor</th><th class="n" data-field="linhas">Linhas</th><th class="n" data-field="valor">Valor</th><th class="n" data-field="chegou">Chegaram</th><th class="n" data-field="caminho">A caminho</th><th class="n" data-field="sem_vinculo">Sem vínculo ou canceladas</th><th class="n" data-field="com_equipe">Com equipe</th></tr></thead>
+          <tbody data-draw="o-tb-setor"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="o-lista">
+      <div class="tblhead">
+        <div>
+          <h2>Materiais e equipes</h2>
+          <p class="sub" style="margin:0"><span data-draw="o-n">—</span>. Digite a equipe na linha e saia do campo para salvar.</p>
+        </div>
+        <div class="filters">
+          <select class="dash-select" data-draw="o-f-setor" aria-label="Setor" data-source="orcamento"></select>
+          <select class="dash-select" data-draw="o-f-eq" aria-label="Equipe" data-source="orc_equipes"></select>
+          <select class="dash-select" id="o-f-sit" aria-label="Situação">
+            <option value="">Todas as situações</option>
+            <option value="chegou">Já chegou</option>
+            <option value="caminho">A caminho</option>
+            <option value="sem">Sem vínculo ou cancelada</option>
+          </select>
+          <input class="dash-select" id="o-f-busca" type="search" placeholder="Buscar material, código ou equipamento" aria-label="Buscar material">
+        </div>
+      </div>
+      <p class="sub bad" id="o-unsaved" hidden>A equipe não foi salva. Confira a conexão com a internet e com o Firebase.</p>
+      <datalist id="o-eq-lista" data-draw="o-eq-lista" data-source="equipes"></datalist>
+      <div class="tw">
+        <table class="o-tab" data-source="o_linhas" data-row-key="id">
+          <thead><tr><th data-field="setor">Setor</th><th data-field="equipamento">Equipamento / serviço</th><th data-field="material">Material</th><th class="n" data-field="qtde">Qtde</th><th class="n" data-field="v_total">Valor</th><th data-field="equipe">Equipe</th><th data-field="grupo">Situação</th><th data-field="situacao">Follow-up</th></tr></thead>
+          <tbody data-draw="o-tb"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <details id="o-notas">
+      <summary>Como o orçamento é cruzado com o follow-up</summary>
+      <ul>
+        <li>Chave: o código do material do orçamento contra o código do item no follow-up. O orçamento não traz número de requisição, e os centros de custo dos dois relatórios são diferentes, então não servem de chave.</li>
+        <li>Quando o mesmo código aparece em várias linhas do follow-up, vale primeiro a de mesma quantidade, depois a não cancelada e a mais recente. Cada linha do follow-up atende uma linha do orçamento. Se as linhas do follow-up desse código acabam, a linha do orçamento mostra a situação da melhor delas e fica marcada como código repetido.</li>
+        <li>Linhas com o código genérico 999999 e códigos que não estão no follow-up ficam como sem vínculo.</li>
+        <li>Já chegou: Entregue ou Pronto para retirada no follow-up. A caminho: pedido emitido, RC em aprovação ou sem saldo no estoque.</li>
+        <li>A equipe digitada fica salva no Firebase e aparece na hora para todos que estão com o painel aberto.</li>
+      </ul>
+    </details>
+
+    <div id="m-topo" class="secao">
+      <h2>Follow-up de materiais</h2>
+      <p class="sub">Relatório ESR06015 (Indústria, somente entressafra IND) de <span data-draw="m-rel" data-source="materiais" data-field="rel_atual" data-row="0">—</span>, comparado com o de <span data-draw="m-relant" data-source="materiais" data-field="rel_anterior" data-row="0">—</span>. Dias contados até a data do relatório.</p>
+      <p class="lead"><b data-draw="m-t-pend" data-source="m_kpi" data-field="pendentes" data-row="0" class="dash-skeleton">—</b> linhas ainda não foram entregues, cerca de <b data-draw="m-t-valor" data-source="m_kpi" data-field="valor_pendente" data-row="0" class="dash-skeleton">—</b> a preço médio. Desde o relatório anterior, <b data-draw="m-t-mud" data-source="m_kpi" data-field="mudaram" data-row="0" class="dash-skeleton">—</b> linhas mudaram de situação, e <b data-draw="m-t-atend" data-source="m_kpi" data-field="viraram_entregue" data-row="0" class="dash-skeleton">—</b> delas foram entregues. A pendência mais antiga tem <b data-draw="m-t-max" data-source="m_kpi" data-field="max_dias" data-row="0" class="dash-skeleton">—</b> dias.</p>
+    </div>
+
+    <div class="cards" id="m-cartoes">
+      <div class="card" id="m-c-entregue" data-embeddable>
+        <div class="lbl">Linhas entregues</div>
+        <div class="big"><span data-draw="m-k-ent" data-source="m_kpi" data-field="entregues" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta"><span data-draw="m-k-pct" data-source="m_kpi" data-field="pct_entregue" data-row="0">—</span> do que não foi cancelado · no anterior: <span data-draw="m-k-ent0" data-source="m_kpi" data-field="entregues_ant" data-row="0">—</span></div>
+      </div>
+      <div class="card" id="m-c-pend" data-embeddable>
+        <div class="lbl">Linhas pendentes</div>
+        <div class="big"><span data-draw="m-k-pend" data-source="m_kpi" data-field="pendentes" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta">no anterior: <span data-draw="m-k-pend0" data-source="m_kpi" data-field="pendentes_ant" data-row="0">—</span></div>
+      </div>
+      <div class="card" id="m-c-valor" data-embeddable>
+        <div class="lbl">Valor estimado pendente</div>
+        <div class="big"><span data-draw="m-k-valor" data-source="m_kpi" data-field="valor_pendente" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta">quantidade × preço médio do estoque</div>
+      </div>
+      <div class="card" id="m-c-mud" data-embeddable>
+        <div class="lbl">Mudaram desde o anterior</div>
+        <div class="big"><span data-draw="m-k-mud" data-source="m_kpi" data-field="mudaram" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta"><span data-draw="m-k-novos" data-source="m_kpi" data-field="novos" data-row="0">—</span> linhas novas no relatório</div>
+      </div>
+    </div>
+
+    <div class="panel" id="m-situacao" data-embeddable>
+      <h2>Linhas por situação</h2>
+      <div class="tw">
+        <table data-source="m_grupo" data-row-key="grupo">
+          <thead><tr><th data-field="grupo">Situação</th><th class="n" data-field="linhas_ant">Anterior</th><th class="n" data-field="linhas">Atual</th><th class="n" data-field="variacao">Variação</th><th class="n" data-field="valor">Valor estimado</th></tr></thead>
+          <tbody data-draw="m-grupos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="panel" id="m-por-solicitante" data-embeddable>
+        <h2>Pendências por solicitante</h2>
+        <p class="sub">Linhas não entregues e não canceladas, por situação. Clique numa barra para filtrar a lista de itens.</p>
+        <div class="legend">
+          <span><i class="sw" data-grp="Sem saldo / ressuprimento"></i>Sem saldo</span>
+          <span><i class="sw" data-grp="RC / aprovação"></i>RC / aprovação</span>
+          <span><i class="sw" data-grp="Pedido emitido"></i>Pedido emitido</span>
+          <span><i class="sw" data-grp="Pronto p/ retirada"></i>Pronto p/ retirada</span>
+        </div>
+        <div class="chart" data-draw="m-ch-solic" data-source="m_solic"></div>
+      </div>
+      <div class="panel" id="m-idade" data-embeddable>
+        <h2>Idade das pendências</h2>
+        <p class="sub">Dias desde a data da solicitação, mesmas cores por situação.</p>
+        <div class="legend">
+          <span><i class="sw" data-grp="Sem saldo / ressuprimento"></i>Sem saldo</span>
+          <span><i class="sw" data-grp="RC / aprovação"></i>RC / aprovação</span>
+          <span><i class="sw" data-grp="Pedido emitido"></i>Pedido emitido</span>
+          <span><i class="sw" data-grp="Pronto p/ retirada"></i>Pronto p/ retirada</span>
+        </div>
+        <div class="chart" data-draw="m-ch-idade" data-source="m_idade"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="m-lista-itens">
+      <div class="tblhead">
+        <div>
+          <h2>Itens para cobrar</h2>
+          <p class="sub" style="margin:0"><span data-draw="m-n-lista">—</span>, das mais antigas para as mais novas.</p>
+        </div>
+        <div class="filters">
+          <select class="dash-select" data-draw="m-f-sol" aria-label="Solicitante" data-source="materiais"></select>
+          <select class="dash-select" id="m-f-grupo" aria-label="Situação">
+            <option value="">Todas as pendentes</option>
+            <option value="Sem saldo / ressuprimento">Sem saldo / ressuprimento</option>
+            <option value="RC / aprovação">RC / aprovação</option>
+            <option value="Pedido emitido">Pedido emitido</option>
+            <option value="Pronto p/ retirada">Pronto p/ retirada</option>
+            <option value="Entregue">Entregues</option>
+            <option value="Cancelado">Cancelados</option>
+            <option value="Todos">Todas as linhas</option>
+          </select>
+        </div>
+      </div>
+      <div class="tw">
+        <table data-source="materiais" data-row-key="linha">
+          <thead><tr><th class="n" data-field="dias">Dias</th><th data-field="data">Data</th><th data-field="solicitacao">Solicitação</th><th data-field="item">Item</th><th data-field="descricao">Descrição</th><th class="n" data-field="qtde">Qtde</th><th class="n" data-field="saldo_atual">Saldo estoque</th><th data-field="situacao">Situação</th><th data-field="requisicao">Req.</th><th data-field="solicitante">Solicitante</th><th data-field="cc">CC</th><th class="n" data-field="valor_est">Valor est.</th></tr></thead>
+          <tbody data-draw="m-tb-lista"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="m-mudancas">
+      <h2>O que mudou desde o relatório anterior</h2>
+      <p class="sub">Linhas cuja situação mudou entre os dois relatórios, e linhas que apareceram só no atual.</p>
+      <div class="tw">
+        <table data-source="materiais" data-row-key="linha">
+          <thead><tr><th data-field="solicitacao">Solicitação</th><th data-field="descricao">Descrição</th><th data-field="solicitante">Solicitante</th><th data-field="situacao_ant">No anterior</th><th data-field="situacao">No atual</th><th class="n" data-field="valor_est">Valor est.</th></tr></thead>
+          <tbody data-draw="m-mud-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="m-centros">
+      <h2>Pendências por centro de custo</h2>
+      <p class="sub">O relatório não traz equipamento nem OS nas linhas da entressafra, então o agrupamento é pelo centro de custo.</p>
+      <div class="tw">
+        <table data-source="m_cc" data-row-key="cc">
+          <thead><tr><th data-field="cc">Centro de custo</th><th class="n" data-field="pendentes">Pendentes</th><th class="n" data-field="valor">Valor estimado</th></tr></thead>
+          <tbody data-draw="m-cc-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <details id="m-notas">
+      <summary>Como as situações do relatório foram agrupadas</summary>
+      <ul>
+        <li>Entregue: Atendido e Pedido fechado.</li>
+        <li>Pronto p/ retirada: Pronto para retirada e transferências entre depósitos já realizadas.</li>
+        <li>Pedido emitido: Pedido, Pedido alterado e Pedido aguardando supervisor.</li>
+        <li>RC / aprovação: RC em cotação, RC liberada para cotação, RC aguardando gerente ou supervisor, RC transferência de filial e aprovação do encarregado.</li>
+        <li>Sem saldo / ressuprimento: Saldo insuficiente e Ressuprimento.</li>
+        <li>Cancelado: cancelada pela gerência, pelo encarregado ou pelo almoxarifado, e pedido ou RC cancelados.</li>
+        <li>Valor estimado é a quantidade solicitada vezes o preço médio do estoque. Itens novos e serviços vêm com preço médio zero e entram sem valor, então o total fica abaixo do real.</li>
+        <li>O relatório repete algumas linhas idênticas. Elas foram mantidas como vieram, o que pode contar o mesmo item mais de uma vez.</li>
+        <li>A comparação com o relatório anterior casa as linhas por solicitação, item, quantidade e centro de custo. Descrições e nomes vêm cortados como no relatório.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="aba" id="cronograma" data-tab-panel hidden>
+    <div id="cr-topo">
+      <h2>Cronograma de serviços internos</h2>
+      <p class="sub">Primeiro o plano: as atividades da relação do José contra a mão de obra alocada de <span data-draw="p-t-de" data-source="p_kpi" data-field="de" data-row="0">—</span> a <span data-draw="p-t-ate" data-source="p_kpi" data-field="ate" data-row="0">—</span>, já sem férias e feriados. Depois, a execução: OS do sistema e apontamento semanal de horas.</p>
+      <p class="lead">O plano tem <b data-draw="p-t-serv" data-source="p_kpi" data-field="h_servico" data-row="0">—</b> h de serviço em <b data-draw="p-t-ativ" data-source="p_kpi" data-field="atividades" data-row="0">—</b> atividades. As equipes próprias têm <b data-draw="p-t-disp" data-source="p_kpi" data-field="h_disp" data-row="0">—</b> h disponíveis, e <b data-draw="p-t-falta" data-source="p_kpi" data-field="falta" data-row="0">—</b> delas não fecham o serviço até o fim do período.</p>
+    </div>
+
+    <div class="cards" id="p-cartoes">
+      <div class="card" id="p-c-serv" data-embeddable>
+        <div class="lbl">Horas de serviço no plano</div>
+        <div class="big"><span data-draw="p-k-serv" data-source="p_kpi" data-field="h_servico" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta"><span data-draw="p-k-sprop" data-source="p_kpi" data-field="h_servico_prop" data-row="0">—</span> h de equipes próprias · <span data-draw="p-k-sterc" data-source="p_kpi" data-field="h_servico_terc" data-row="0">—</span> h de equipes sem alocação</div>
+      </div>
+      <div class="card" id="p-c-disp" data-embeddable>
+        <div class="lbl">Horas disponíveis das equipes próprias</div>
+        <div class="big"><span data-draw="p-k-disp" data-source="p_kpi" data-field="h_disp" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta"><span data-draw="p-k-pess" data-source="p_kpi" data-field="pessoas" data-row="0">—</span> pessoas · o relatório soma <span data-draw="p-k-arq" data-source="p_kpi" data-field="h_arquivo" data-row="0">—</span> h</div>
+      </div>
+      <div class="card" id="p-c-saldo" data-embeddable>
+        <div class="lbl">Saldo das equipes próprias</div>
+        <div class="big"><span data-draw="p-k-saldo" data-source="p_kpi" data-field="saldo" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta">horas disponíveis menos horas de serviço</div>
+      </div>
+      <div class="card" id="p-c-falta" data-embeddable>
+        <div class="lbl">Equipes que não fecham</div>
+        <div class="big"><span data-draw="p-k-falta" data-source="p_kpi" data-field="falta" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta">de <span data-draw="p-k-eqp" data-source="p_kpi" data-field="equipes_prop" data-row="0">—</span> equipes com gente alocada</div>
+      </div>
+    </div>
+
+    <div class="panel filtrobar">
+      <div class="filters">
+        <select class="dash-select" data-draw="p-f-st" aria-label="Setor" data-source="p_equipe"></select>
+        <select class="dash-select" data-draw="p-f-eq" aria-label="Equipe" data-source="p_equipe"></select>
+        <select class="dash-select" id="p-f-fer" aria-label="Feriados">
+          <option value="todos">Natal e Ano Novo parados para todos</option>
+          <option value="arquivo">Feriados só como estão no relatório</option>
+        </select>
+      </div>
+      <p class="sub" style="margin:0">Os filtros de setor e equipe valem para a curva e para as tabelas abaixo.</p>
+    </div>
+
+    <div class="panel" id="p-curva" data-embeddable>
+      <h2>Curva S prevista</h2>
+      <p class="sub" data-draw="p-n-curva" data-source="p_dia">—</p>
+      <div class="legend">
+        <span><i class="sw ln" data-pserie="prev"></i>Serviço previsto acumulado</span>
+        <span><i class="sw ln" data-pserie="cap"></i>Horas disponíveis acumuladas</span>
+        <span><i class="sw ln" data-pserie="dem"></i>Total de serviço (100%)</span>
+      </div>
+      <div class="chart" data-draw="p-ch-curva" data-source="p_dia"></div>
+    </div>
+
+    <div class="panel" id="p-setores" data-embeddable>
+      <h2>Horas por setor</h2>
+      <div class="tw">
+        <table data-source="p_setor" data-row-key="setor">
+          <thead><tr><th data-field="setor">Setor</th><th class="n" data-field="pessoas">Pessoas</th><th class="n" data-field="h_arquivo">H no relatório</th><th class="n" data-field="h_disp">H disponíveis</th><th class="n" data-field="h_servico">H de serviço</th><th class="n" data-field="saldo">Saldo</th><th class="n" data-field="falta">Equipes sem fechar</th></tr></thead>
+          <tbody data-draw="p-tb-st"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="p-equipes" data-embeddable>
+      <h2>Horas por equipe</h2>
+      <p class="sub">As que não fecham primeiro. Término é o dia em que a última atividade da equipe acaba pela programação.</p>
+      <div class="tw">
+        <table data-source="p_equipe" data-row-key="equipe">
+          <thead><tr><th data-field="equipe">Equipe</th><th data-field="nome">Nome</th><th data-field="setor">Setor</th><th class="n" data-field="pessoas">Pessoas</th><th class="n" data-field="h_arquivo">H no relatório</th><th class="n" data-field="h_disp">H disponíveis</th><th class="n" data-field="h_servico">H de serviço</th><th class="n" data-field="saldo">Saldo</th><th data-field="termino">Término</th><th data-field="situacao">Situação</th></tr></thead>
+          <tbody data-draw="p-tb-eq"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="p-excecoes">
+      <div class="tblhead">
+        <div>
+          <h2>Férias, feriados e treinamentos</h2>
+          <p class="sub" style="margin:0"><span data-draw="p-n-exc" data-source="p_exc">—</span></p>
+        </div>
+        <div class="filters">
+          <select class="dash-select" id="p-f-mot" aria-label="Motivo">
+            <option value="">Todos os motivos</option>
+            <option value="Férias">Férias</option>
+            <option value="Feriado">Feriado</option>
+            <option value="Treinamento">Treinamento</option>
+          </select>
+        </div>
+      </div>
+      <p class="sub">Férias e feriados vêm do relatório de exceções, por pessoa. Os treinamentos estão na relação de atividades, por equipe, e as datas são as da programação.</p>
+      <div class="tw">
+        <table data-source="p_exc" data-row-key="chave">
+          <thead><tr><th data-field="nome">Funcionário</th><th data-field="equipe">Equipe</th><th data-field="motivo">Motivo</th><th data-field="de">De</th><th data-field="ate">Até</th><th class="n" data-field="dias">Dias úteis</th><th class="n" data-field="horas">Horas a menos</th></tr></thead>
+          <tbody data-draw="p-tb-exc"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="p-pessoas">
+      <h2>Disponibilidade por pessoa</h2>
+      <p class="sub">Horas disponíveis = percentual alocado × jornada do dia, somado nos dias úteis, com zero nos dias de férias e feriado.</p>
+      <div class="tw">
+        <table data-source="p_pessoa" data-row-key="mat">
+          <thead><tr><th data-field="nome">Funcionário</th><th data-field="equipe">Equipe</th><th data-field="setor">Setor</th><th class="n" data-field="pct">% alocado</th><th class="n" data-field="dias">Dias úteis</th><th class="n" data-field="dias_ferias">Dias de férias</th><th class="n" data-field="dias_feriado">Dias de feriado</th><th class="n" data-field="h_arquivo">H no relatório</th><th class="n" data-field="h_disp">H disponíveis</th><th data-field="obs">Observação</th></tr></thead>
+          <tbody data-draw="p-tb-pess"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel aviso" id="p-conferencia">
+      <h2>Conferência do relatório de alocação</h2>
+      <p class="sub">As somas batem. Os pontos abaixo mudam a disponibilidade e valem um ajuste no sistema.</p>
+      <div class="tw">
+        <table data-source="p_erros" data-row-key="id">
+          <thead><tr><th data-field="item">Ponto</th><th data-field="detalhe">O que foi visto</th><th class="n" data-field="impacto">Efeito nas horas</th></tr></thead>
+          <tbody data-draw="p-tb-err"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="p-atividades">
+      <div class="tblhead">
+        <div>
+          <h2>Atividades programadas</h2>
+          <p class="sub" style="margin:0"><span data-draw="p-n-ativ" data-source="p_ativ">—</span></p>
+        </div>
+        <div class="filters">
+          <input class="dash-select" id="p-f-busca" type="search" placeholder="Buscar atividade ou equipamento" aria-label="Buscar atividade">
+        </div>
+      </div>
+      <div class="tw">
+        <table data-source="p_ativ" data-row-key="atividade">
+          <thead><tr><th data-field="atividade">Atividade</th><th data-field="descricao">Descrição</th><th data-field="equipamento">Equipamento</th><th data-field="equipe">Equipe</th><th class="n" data-field="sq">Seq.</th><th class="n" data-field="qt">Pessoas</th><th class="n" data-field="horas">Horas</th><th data-field="inicio">Início</th><th data-field="fim">Fim</th></tr></thead>
+          <tbody data-draw="p-tb-ativ"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <details id="p-notas">
+      <summary>Como o plano é calculado</summary>
+      <ul>
+        <li>Horas disponíveis: as horas de cada pessoa por dia no relatório de alocação, com zero nos dias de férias e feriado do relatório de exceções e nunca abaixo de zero.</li>
+        <li>Com a opção "Natal e Ano Novo parados para todos", os dias que aparecem como feriado para alguém valem como feriado para todos. A outra opção usa o relatório como está.</li>
+        <li>Programação: as atividades de cada equipe entram na ordem de execução (Sq. Exec.) e consomem as horas disponíveis da equipe dia a dia. Quando acabam as horas antes de 15/02, as atividades que sobram ficam sem fim.</li>
+        <li>Equipes sem ninguém no relatório de alocação (terceiros e equipes de teste): as horas delas ficam espalhadas por igual nos dias úteis do período.</li>
+        <li>Setor: agrupado pelo prefixo do código da equipe (CAL caldeiras, ETC caldeiraria de processo, MTG caldeiraria de montagem, MOE moenda e assim por diante).</li>
+        <li>Horas do relatório: lidas no formato h.mm do sistema, em que 7.30 quer dizer 7h30.</li>
+      </ul>
+    </details>
+
+    <h2 class="secao" id="cr-execucao">Execução: OS e apontamento de horas</h2>
+    <p class="lead">Até <b data-draw="cr-t-corte" data-source="c_kpi" data-field="corte" data-row="0">—</b>, a aderência de horas está em <b data-draw="cr-t-ah" data-source="c_kpi" data-field="ader_horas" data-row="0">—</b> e a de execução em <b data-draw="cr-t-ae" data-source="c_kpi" data-field="ader_exec" data-row="0">—</b>. <b data-draw="cr-t-atr" data-source="c_kpi" data-field="atrasadas" data-row="0">—</b> OS passaram do fim previsto sem conclusão.</p>
+
+    <div class="panel aviso" id="cr-vazio">
+      <h2>A execução espera os arquivos do sistema</h2>
+      <p class="lead">Ainda não há OS carregadas. Com dois arquivos ela se preenche sozinha:</p>
+      <ol>
+        <li><b>Todas as OS da entressafra</b>, exportadas do sistema em Excel ou CSV: número da OS, descrição, equipamento, setor, equipe, tipo, status, início e fim previstos, horas previstas e data de conclusão.</li>
+        <li><b>Apontamento de horas da semana</b>: número da OS, data, equipe, colaborador e horas. Toda semana entra o arquivo novo.</li>
+      </ol>
+      <p class="sub">Os nomes das colunas podem ficar como saem do sistema. Mande os arquivos no chat que eu converto e atualizo esta aba.</p>
+    </div>
+
+    <div class="cards" id="cr-cartoes">
+      <div class="card" id="cr-c-os" data-embeddable>
+        <div class="lbl">OS no plano</div>
+        <div class="big"><span data-draw="cr-k-os" data-source="c_kpi" data-field="os" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta"><span data-draw="cr-k-concl" data-source="c_kpi" data-field="concluidas" data-row="0">—</span> concluídas</div>
+      </div>
+      <div class="card" id="cr-c-hprev" data-embeddable>
+        <div class="lbl">Horas previstas até o corte</div>
+        <div class="big"><span data-draw="cr-k-hpc" data-source="c_kpi" data-field="horas_prev_corte" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta">de <span data-draw="cr-k-hp" data-source="c_kpi" data-field="horas_prev" data-row="0">—</span> h no plano todo</div>
+      </div>
+      <div class="card" id="cr-c-hap" data-embeddable>
+        <div class="lbl">Horas apontadas</div>
+        <div class="big"><span data-draw="cr-k-ha" data-source="c_kpi" data-field="horas_apontadas" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta"><span data-draw="cr-k-hf" data-source="c_kpi" data-field="horas_fora" data-row="0">—</span> h em OS fora do plano</div>
+      </div>
+      <div class="card" id="cr-c-ah" data-embeddable>
+        <div class="lbl">Aderência de horas</div>
+        <div class="big"><span data-draw="cr-k-ah" data-source="c_kpi" data-field="ader_horas" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta">horas apontadas ÷ previstas até o corte</div>
+      </div>
+      <div class="card" id="cr-c-ae" data-embeddable>
+        <div class="lbl">Aderência de execução</div>
+        <div class="big"><span data-draw="cr-k-ae" data-source="c_kpi" data-field="ader_exec" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta"><span data-draw="cr-k-oc" data-source="c_kpi" data-field="os_prev_concl" data-row="0">—</span> de <span data-draw="cr-k-op" data-source="c_kpi" data-field="os_prev_corte" data-row="0">—</span> OS que deviam ter terminado</div>
+      </div>
+    </div>
+
+    <div class="panel" id="cr-curva" data-embeddable>
+      <h2>Horas acumuladas: previsto e apontado</h2>
+      <p class="sub">Horas previstas espalhadas por igual entre o início e o fim de cada OS, somadas por semana.</p>
+      <div class="legend">
+        <span><i class="sw ln" data-serie="prev"></i>Previsto</span>
+        <span><i class="sw ln" data-serie="apont"></i>Apontado</span>
+      </div>
+      <div class="chart" data-draw="cr-ch-curva" data-source="c_curva"></div>
+    </div>
+
+    <div class="two">
+      <div class="panel" id="cr-equipes" data-embeddable>
+        <h2>Aderência por equipe</h2>
+        <div class="tw">
+          <table data-source="c_equipe" data-row-key="equipe">
+            <thead><tr><th data-field="equipe">Equipe</th><th class="n" data-field="os">OS</th><th class="n" data-field="concluidas">Concluídas</th><th class="n" data-field="horas_prev_corte">H prev. até corte</th><th class="n" data-field="horas_apontadas">H apontadas</th><th class="n" data-field="ader_horas">Ader. horas</th><th class="n" data-field="ader_exec">Ader. execução</th></tr></thead>
+            <tbody data-draw="cr-eq-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel" id="cr-setores" data-embeddable>
+        <h2>Aderência por setor</h2>
+        <div class="tw">
+          <table data-source="c_setor" data-row-key="setor">
+            <thead><tr><th data-field="setor">Setor</th><th class="n" data-field="os">OS</th><th class="n" data-field="concluidas">Concluídas</th><th class="n" data-field="horas_prev_corte">H prev. até corte</th><th class="n" data-field="horas_apontadas">H apontadas</th><th class="n" data-field="ader_horas">Ader. horas</th><th class="n" data-field="ader_exec">Ader. execução</th></tr></thead>
+            <tbody data-draw="cr-st-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="cr-lista">
+      <div class="tblhead">
+        <div>
+          <h2>Ordens de serviço</h2>
+          <p class="sub" style="margin:0"><span data-draw="cr-n-lista">—</span>, atrasadas primeiro.</p>
+        </div>
+        <div class="filters">
+          <select class="dash-select" data-draw="cr-f-eq" aria-label="Equipe" data-source="c_os"></select>
+          <select class="dash-select" data-draw="cr-f-st" aria-label="Setor" data-source="c_os"></select>
+          <select class="dash-select" id="cr-f-sit" aria-label="Situação">
+            <option value="">Todas as situações</option>
+            <option value="Atrasada">Atrasadas</option>
+            <option value="Em andamento">Em andamento</option>
+            <option value="Não iniciada">Não iniciadas</option>
+            <option value="Concluída">Concluídas</option>
+          </select>
+        </div>
+      </div>
+      <div class="tw">
+        <table data-source="c_os" data-row-key="os">
+          <thead><tr><th data-field="os">OS</th><th data-field="descricao">Descrição</th><th data-field="equipamento">Equipamento</th><th data-field="setor">Setor</th><th data-field="equipe">Equipe</th><th data-field="status">Status no sistema</th><th data-field="inicio_prev">Início prev.</th><th data-field="fim_prev">Fim prev.</th><th class="n" data-field="horas_prev">H prev.</th><th class="n" data-field="horas_apontadas">H apontadas</th><th data-field="situacao">Situação</th></tr></thead>
+          <tbody data-draw="cr-tb-lista"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <details id="cr-notas">
+      <summary>Como a aderência é calculada</summary>
+      <ul>
+        <li>Data de corte: o dia mais recente que aparece no apontamento de horas. Sem apontamento, é a data de hoje.</li>
+        <li>Horas previstas até o corte: as horas previstas de cada OS são divididas por igual entre os dias do início ao fim previstos, e somam-se os dias até o corte.</li>
+        <li>Aderência de horas: horas apontadas em OS do plano ÷ horas previstas até o corte. Horas apontadas em OS que não estão na lista aparecem à parte.</li>
+        <li>Aderência de execução: OS concluídas ÷ OS cujo fim previsto já passou do corte.</li>
+        <li>Uma OS conta como concluída quando tem data de conclusão ou quando o status do sistema diz concluída, encerrada, finalizada, fechada, executada ou baixada.</li>
+        <li>Atrasada: fim previsto antes do corte e ainda não concluída.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="aba" id="custos" data-tab-panel hidden>
+    <div id="k-topo">
+      <h2>Custos da entressafra</h2>
+      <p class="sub">Lançamentos de custo da indústria de Rondon, na mesma base do e-mail diário “CUSTOS UNIDADES – INDÚSTRIA” (planilha do SPN, linhas que entram no PDF). A entressafra conta a partir de <span data-draw="k-inicio">—</span>, o dia seguinte ao fim da safra.</p>
+      <div class="filters">
+        <select class="dash-select" id="k-periodo" aria-label="Período">
+          <option value="esf">Entressafra</option>
+          <option value="dez">Dezembro inteiro</option>
+          <option value="tudo">Desde 02/11</option>
+        </select>
+      </div>
+      <p class="lead">No período, foram lançados <b data-draw="k-t-total" data-source="k_kpi" data-field="total" data-row="0" class="dash-skeleton">—</b>, e o arquivo mais recente vai até <b data-draw="k-t-ult" data-source="k_kpi" data-field="ultima_data" data-row="0" class="dash-skeleton">—</b>.</p>
+      <p class="lead muted" data-draw="k-aviso"></p>
+    </div>
+
+    <div class="cards" id="k-cartoes">
+      <div class="card" id="k-c-total" data-embeddable>
+        <div class="lbl">Total no período</div>
+        <div class="big"><span data-draw="k-k-total" data-source="k_kpi" data-field="total" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta"><span data-draw="k-k-n" data-source="k_kpi" data-field="lancamentos" data-row="0">—</span> lançamentos</div>
+      </div>
+      <div class="card" id="k-c-semdep" data-embeddable>
+        <div class="lbl">Sem depreciação</div>
+        <div class="big"><span data-draw="k-k-semdep" data-source="k_kpi" data-field="sem_depreciacao" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta">total menos a classificação Depreciação</div>
+      </div>
+      <div class="card" id="k-c-manut" data-embeddable>
+        <div class="lbl">Manutenção</div>
+        <div class="big"><span data-draw="k-k-manut" data-source="k_kpi" data-field="manutencao" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta">classificação Manutenção</div>
+      </div>
+      <div class="card" id="k-c-mat" data-embeddable>
+        <div class="lbl">Materiais de estoque</div>
+        <div class="big"><span data-draw="k-k-mat" data-source="k_kpi" data-field="materiais" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta">itens requisitados no período</div>
+      </div>
+    </div>
+
+    <div class="panel" id="k-semanas" data-embeddable>
+      <h2>Custo por semana</h2>
+      <p class="sub">Todas as semanas do arquivo, de segunda a domingo. A parte da entressafra aparece em cor cheia.</p>
+      <div class="legend">
+        <span><i class="sw" data-serie="safra"></i>Safra</span>
+        <span><i class="sw" data-serie="entressafra"></i>Entressafra</span>
+      </div>
+      <div class="chart" data-draw="k-ch-sem" data-source="k_semana"></div>
+    </div>
+
+    <div class="two">
+      <div class="panel" id="k-classes" data-embeddable>
+        <h2>Por classificação</h2>
+        <div class="tw">
+          <table data-source="k_class" data-row-key="classificacao">
+            <thead><tr><th data-field="classificacao">Classificação</th><th data-field="grupo">Grupo</th><th class="n" data-field="valor">Valor</th><th class="n" data-field="pct">% do total</th></tr></thead>
+            <tbody data-draw="k-class-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel" id="k-centros" data-embeddable>
+        <h2>Por centro de custo</h2>
+        <div class="tw">
+          <table data-source="k_cc" data-row-key="cc">
+            <thead><tr><th data-field="cc">Centro de custo</th><th class="n" data-field="valor">Valor</th><th class="n" data-field="pct">% do total</th></tr></thead>
+            <tbody data-draw="k-cc-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="panel" id="k-contas" data-embeddable>
+        <h2>Por conta</h2>
+        <div class="tw">
+          <table data-source="k_conta" data-row-key="conta">
+            <thead><tr><th data-field="conta">Conta</th><th data-field="classificacao">Classificação</th><th class="n" data-field="valor">Valor</th></tr></thead>
+            <tbody data-draw="k-conta-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel" id="k-itens" data-embeddable>
+        <h2>Maiores itens de material</h2>
+        <p class="sub">Os 50 itens de estoque de maior valor no período.</p>
+        <div class="tw">
+          <table data-source="k_itens" data-row-key="item">
+            <thead><tr><th data-field="item">Item</th><th data-field="cc">Centro de custo principal</th><th class="n" data-field="quantidade">Qtde</th><th class="n" data-field="valor">Valor</th></tr></thead>
+            <tbody data-draw="k-itens-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <details id="k-notas">
+      <summary>De onde vêm estes custos</summary>
+      <ul>
+        <li>Fonte: a planilha Custos_Unidades_safra que chega anexada ao e-mail diário “CUSTOS UNIDADES – INDÚSTRIA”, abas Dados e Dados materiais, só unidade RONDON e só as linhas marcadas para o PDF. É o mesmo total do e-mail.</li>
+        <li>As linhas fora do PDF, quase todas de folha de pagamento, ficam de fora.</li>
+        <li>Entressafra: lançamentos com data a partir do início indicado no topo desta aba. As semanas de novembro e o começo de dezembro aparecem só para comparação.</li>
+        <li>Materiais de estoque é o detalhe por item que a planilha traz. Ele já está dentro do total, não se soma a ele.</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>
+window.LOC = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] });
+window.fInt = LOC.format(',d');
+window.fNum = LOC.format(',.2~f');
+window.fH = LOC.format(',.0f');
+window.fBRL = (v) => LOC.format('$,.0f')(v);
+window.fPct = (v) => (v == null || !isFinite(v)) ? '—' : LOC.format('.0%')(v);
+window.fData = (s) => s ? String(s).slice(8, 10) + '/' + String(s).slice(5, 7) + '/' + String(s).slice(2, 4) : '';
+window.fDataL = (s) => s ? String(s).slice(8, 10) + '/' + String(s).slice(5, 7) + '/' + String(s).slice(0, 4) : '';
+window.ENT = {
+  rowsOf(tbody, src, ncols) {
+    const d = dash.data(src);
+    if (d.status === 'loading') { tbody.replaceChildren(); return null; }
+    if (d.status !== 'ok') {
+      const tr = document.createElement('tr'); const td = document.createElement('td');
+      td.colSpan = ncols; td.textContent = d.status === 'error' ? 'Não foi possível carregar estes dados.' : '—';
+      tr.append(td); tbody.replaceChildren(tr); return null;
+    }
+    return Array.isArray(d.data) ? d.data : [];
+  },
+  render(tbody, rows, cols, keyOf, emptyMsg) {
+    const trs = rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(keyOf(r));
+      for (const c of cols) {
+        const td = document.createElement('td');
+        if (c.n) td.className = 'n'; else if (c.nw) td.className = 'nw';
+        if (c.sw) {
+          const s = document.createElement('span'); s.className = 'sit';
+          const sw = document.createElement('i'); sw.className = 'sw'; sw.style.background = c.sw(r);
+          s.append(sw, document.createTextNode(r[c.k] || '')); td.append(s);
+        } else {
+          const v = c.f ? c.f(r[c.k], r) : r[c.k];
+          td.textContent = v == null ? '' : v;
+        }
+        if (c.cls) { const cl = c.cls(r[c.k], r); if (cl) td.classList.add(cl); }
+        tr.append(td);
+      }
+      return tr;
+    });
+    if (!trs.length) {
+      const tr = document.createElement('tr'); const td = document.createElement('td');
+      td.colSpan = cols.length; td.className = 'muted'; td.textContent = emptyMsg || 'Nenhuma linha.';
+      tr.append(td); trs.push(tr);
+    }
+    tbody.replaceChildren(...trs);
+  },
+  val(src, field, fmt) {
+    return (el) => {
+      const k = dash.data(src);
+      if (k.status === 'loading') return;
+      el.classList.remove('dash-skeleton');
+      const r = k.status === 'ok' && Array.isArray(k.data) ? k.data[0] : null;
+      el.textContent = r && r[field] != null ? fmt(r[field]) : '—';
+    };
+  },
+  tip(el) {
+    const tip = document.createElement('div');
+    tip.className = 'tip'; tip.hidden = true; el.appendChild(tip);
+    return {
+      show(ev, lines) {
+        tip.replaceChildren(...lines.map((t, i) => { const p = document.createElement('div'); if (i === 0) { const b = document.createElement('b'); b.textContent = t; p.append(b); } else p.textContent = t; return p; }));
+        tip.hidden = false;
+        const r = el.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12; const y = ev.clientY - r.top + 12;
+        if (x + tip.offsetWidth > el.clientWidth) x = Math.max(0, ev.clientX - r.left - tip.offsetWidth - 12);
+        tip.style.left = x + 'px'; tip.style.top = y + 'px';
+      },
+      hide() { tip.hidden = true; }
+    };
+  },
+  estado(el, d, vazio) {
+    if (d.status === 'ok' && d.data && d.data.length) return true;
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = d.status === 'error' ? 'Não foi possível carregar este gráfico.' : d.status === 'ok' ? (vazio || 'Sem dados ainda.') : '—';
+    el.replaceChildren(p);
+    return false;
+  }
+};
+
+(function () {
+  function abrir(id, link) {
+    const panels = Array.from(document.querySelectorAll('.ent [data-tab-panel]'));
+    if (!panels.some((p) => p.id === id)) return false;
+    panels.forEach((p) => { p.hidden = p.id !== id; });
+    document.querySelectorAll('.ent-tabs [data-tab]').forEach((b) => {
+      const on = b.getAttribute('data-tab') === id;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (link) dash.setLink(id);
+    return true;
+  }
+  document.querySelectorAll('.ent-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => abrir(b.getAttribute('data-tab'), true)));
+  const h = decodeURIComponent((location.hash || '').slice(1));
+  if (h && !abrir(h, false)) {
+    const el = document.getElementById(h);
+    const p = el && el.closest('[data-tab-panel]');
+    if (p) abrir(p.id, false);
+  }
+  let antes = null;
+  window.addEventListener('beforeprint', () => {
+    const panels = Array.from(document.querySelectorAll('.ent [data-tab-panel]'));
+    if (!antes) antes = panels.map((p) => [p, p.hidden]);
+    panels.forEach((p) => { p.hidden = false; });
+  });
+  window.addEventListener('afterprint', () => {
+    if (antes) antes.forEach(([p, hd]) => { p.hidden = hd; });
+    antes = null;
+  });
+})();
+</script>
+<script src="materiais.js"></script>
+<script src="orcamento.js"></script>
+<script src="planejamento.js"></script>
+<script src="cronograma.js"></script>
+<script src="custos.js"></script>
+<script>dash._iniciar();</script>
+<script type="module" src="firebase.js"></script>
+</body>
+</html>
