@@ -203,69 +203,98 @@ dash.draw('o-n', (el) => {
 });
 
 dash.draw('o-tb', {
-  mount: (tb) => ({ linhas: new Map() }),
+  mount: (tb) => ({ linhas: new Map(), grupos: new Map() }),
   update: (tb, made) => {
+    const NCOL = 6;
     const d = dash.data('o_linhas');
     if (d.status !== 'ok') {
-      made.linhas.clear();
+      made.linhas.clear(); made.grupos.clear();
       const tr = document.createElement('tr'); const td = document.createElement('td');
-      td.colSpan = 8; td.className = 'muted';
+      td.colSpan = NCOL; td.className = 'muted';
       td.textContent = d.status === 'error' ? 'Não foi possível carregar o orçamento.' : '—';
       tr.append(td); tb.replaceChildren(tr); return;
     }
     const l = orcFiltradas() || [];
-    const cols = ['Setor', 'Equipamento / serviço', 'Material', 'Qtde', 'Valor', 'Equipe', 'Situação', 'Follow-up'];
-    const out = [];
+    // Agrupa as linhas do mesmo setor + equipamento + serviço, na ordem do orçamento.
+    const grupos = new Map();
     for (const r of l) {
-      let it = made.linhas.get(r.id);
-      if (!it) {
-        const tr = document.createElement('tr');
-        tr.dataset.key = encodeURIComponent(r.id);
-        const tds = cols.map((c, i) => { const td = document.createElement('td'); td.setAttribute('data-l', c); if (i === 3 || i === 4) td.className = 'n'; tr.append(td); return td; });
-        const inp = document.createElement('input');
-        inp.type = 'text'; inp.className = 'o-eq'; inp.setAttribute('list', 'o-eq-lista');
-        inp.setAttribute('aria-label', 'Equipe que vai usar este material'); inp.placeholder = 'Equipe';
-        inp.autocomplete = 'off'; inp.spellcheck = false; inp.maxLength = 20;
-        inp.addEventListener('change', () => orcSalvar(inp.dataset.id, inp.value, inp));
-        inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') inp.blur(); });
-        tds[5].append(inp);
-        it = { tr, tds, inp, sig: '' };
-        made.linhas.set(r.id, it);
+      const k = [r.setor, r.equipamento, r.servico].join('\u0001');
+      let g = grupos.get(k);
+      if (!g) { g = { k, setor: r.setor, equipamento: r.equipamento, servico: r.servico, linhas: [] }; grupos.set(k, g); }
+      g.linhas.push(r);
+    }
+    const cols = ['Material', 'Qtde', 'Valor', 'Equipe', 'Situação', 'Follow-up'];
+    const out = [];
+    for (const g of grupos.values()) {
+      let gh = made.grupos.get(g.k);
+      if (!gh) {
+        const tr = document.createElement('tr'); tr.className = 'o-grp';
+        const td = document.createElement('td'); td.colSpan = NCOL; tr.append(td);
+        gh = { tr, td, sig: '' }; made.grupos.set(g.k, gh);
       }
-      const sig = [r.setor, r.equipamento, r.servico, r.cod, r.material, r.qtde, r.un, r.v_total, r.grupo, r.situacao, r.solicitacao, r.vinculo, r.qtde_fup].join('|');
-      if (sig !== it.sig) {
-        it.sig = sig;
-        const [tSet, tEq, tMat, tQ, tV, , tSit, tFup] = it.tds;
-        tSet.textContent = r.setor;
-        tEq.replaceChildren(document.createTextNode(r.equipamento || ''));
-        if (r.servico) { const s = document.createElement('div'); s.className = 'muted'; s.textContent = r.servico; tEq.append(s); }
-        tMat.replaceChildren(document.createTextNode(r.material || ''));
-        { const s = document.createElement('div'); s.className = 'muted'; s.textContent = 'Cód. ' + r.cod; tMat.append(s); }
-        tQ.textContent = fNum(r.qtde) + ' ' + (r.un || '');
-        tV.textContent = fBRL(r.v_total);
-        const sp = document.createElement('span'); sp.className = 'sit';
-        const sw = document.createElement('i'); sw.className = 'sw'; sw.style.background = orcCor(r);
-        sp.append(sw, document.createTextNode(orcSit(r)));
-        tSit.replaceChildren(sp);
-        tSit.classList.toggle('good', ORC_CHEGOU.includes(r.grupo));
-        if (r.solicitacao) {
-          tFup.classList.remove('muted');
-          tFup.replaceChildren(document.createTextNode('Sol. ' + r.solicitacao + ' · ' + (r.situacao || '')));
-          const s = document.createElement('div'); s.className = 'muted';
-          s.textContent = r.vinculo + (r.vinculo !== 'Código e quantidade' && r.qtde_fup != null ? ' (qtde no follow-up ' + fNum(r.qtde_fup) + ')' : '');
-          tFup.append(s);
-        } else {
-          tFup.replaceChildren(document.createTextNode(r.vinculo));
-          tFup.classList.add('muted');
+      const nCh = g.linhas.filter((r) => ORC_CHEGOU.includes(r.grupo)).length;
+      const eqs = Array.from(new Set(g.linhas.map((r) => r.equipe).filter(Boolean))).sort();
+      const gsig = [g.linhas.length, d3.sum(g.linhas, (r) => r.v_total), nCh, eqs.join(',')].join('|');
+      if (gsig !== gh.sig) {
+        gh.sig = gsig;
+        const t = document.createElement('div'); t.className = 'o-grp-t';
+        const b = document.createElement('strong'); b.textContent = g.equipamento || 'Sem equipamento';
+        t.append(b, document.createTextNode(' · ' + g.setor));
+        const sv = document.createElement('div'); sv.className = 'muted o-grp-s'; sv.textContent = g.servico || '';
+        const rs = document.createElement('div'); rs.className = 'muted o-grp-s';
+        rs.textContent = fInt(g.linhas.length) + (g.linhas.length === 1 ? ' material' : ' materiais') + ' · ' + fBRL(d3.sum(g.linhas, (r) => r.v_total)) +
+          ' · ' + fInt(nCh) + ' chegaram' + (eqs.length ? ' · Equipe: ' + eqs.join(', ') : '');
+        gh.td.replaceChildren(t, ...(g.servico ? [sv] : []), rs);
+      }
+      out.push(gh.tr);
+      for (const r of g.linhas) {
+        let it = made.linhas.get(r.id);
+        if (!it) {
+          const tr = document.createElement('tr'); tr.className = 'o-item';
+          tr.dataset.key = encodeURIComponent(r.id);
+          const tds = cols.map((c, i) => { const td = document.createElement('td'); td.setAttribute('data-l', c); if (i === 1 || i === 2) td.className = 'n'; tr.append(td); return td; });
+          const inp = document.createElement('input');
+          inp.type = 'text'; inp.className = 'o-eq'; inp.setAttribute('list', 'o-eq-lista');
+          inp.setAttribute('aria-label', 'Equipe que vai usar este material'); inp.placeholder = 'Equipe';
+          inp.autocomplete = 'off'; inp.spellcheck = false; inp.maxLength = 20;
+          inp.addEventListener('change', () => orcSalvar(inp.dataset.id, inp.value, inp));
+          inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') inp.blur(); });
+          tds[3].append(inp);
+          it = { tr, tds, inp, sig: '' };
+          made.linhas.set(r.id, it);
         }
+        const sig = [r.cod, r.material, r.qtde, r.un, r.v_total, r.grupo, r.situacao, r.solicitacao, r.vinculo, r.qtde_fup].join('|');
+        if (sig !== it.sig) {
+          it.sig = sig;
+          const [tMat, tQ, tV, , tSit, tFup] = it.tds;
+          tMat.replaceChildren(document.createTextNode(r.material || ''));
+          { const s = document.createElement('div'); s.className = 'muted'; s.textContent = 'Cód. ' + r.cod; tMat.append(s); }
+          tQ.textContent = fNum(r.qtde) + ' ' + (r.un || '');
+          tV.textContent = fBRL(r.v_total);
+          const sp = document.createElement('span'); sp.className = 'sit';
+          const sw = document.createElement('i'); sw.className = 'sw'; sw.style.background = orcCor(r);
+          sp.append(sw, document.createTextNode(orcSit(r)));
+          tSit.replaceChildren(sp);
+          tSit.classList.toggle('good', ORC_CHEGOU.includes(r.grupo));
+          if (r.solicitacao) {
+            tFup.classList.remove('muted');
+            tFup.replaceChildren(document.createTextNode('Sol. ' + r.solicitacao + ' · ' + (r.situacao || '')));
+            const s = document.createElement('div'); s.className = 'muted';
+            s.textContent = r.vinculo + (r.vinculo !== 'Código e quantidade' && r.qtde_fup != null ? ' (qtde no follow-up ' + fNum(r.qtde_fup) + ')' : '');
+            tFup.append(s);
+          } else {
+            tFup.replaceChildren(document.createTextNode(r.vinculo));
+            tFup.classList.add('muted');
+          }
+        }
+        it.inp.dataset.id = r.id;
+        if (document.activeElement !== it.inp) it.inp.value = r.equipe || '';
+        out.push(it.tr);
       }
-      it.inp.dataset.id = r.id;
-      if (document.activeElement !== it.inp) it.inp.value = r.equipe || '';
-      out.push(it.tr);
     }
     if (!out.length) {
       const tr = document.createElement('tr'); const td = document.createElement('td');
-      td.colSpan = 8; td.className = 'muted'; td.textContent = 'Nenhuma linha com esses filtros.';
+      td.colSpan = NCOL; td.className = 'muted'; td.textContent = 'Nenhuma linha com esses filtros.';
       tr.append(td); out.push(tr);
     }
     const igual = tb.children.length === out.length && out.every((n, i) => tb.children[i] === n);

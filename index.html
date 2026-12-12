@@ -69,6 +69,9 @@ a { color: #7fb0ff; }
 .ent th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); position: sticky; top: 0; background: var(--color-panel); white-space: nowrap; z-index: 1; }
 .ent td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
 .ent th.n, .ent td.n { text-align: right; white-space: nowrap; }
+.ent table.o-tab tr.o-grp td { background: var(--color-bg); border-top: 2px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+.ent table.o-tab tr.o-grp strong { color: var(--color-fg); }
+.ent table.o-tab tr.o-item td:first-child { padding-left: var(--cds-pad-lg); }
 .ent td.nw { white-space: nowrap; }
 .ent .tblhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-sm); }
 .ent .filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
@@ -95,6 +98,10 @@ a { color: #7fb0ff; }
   .ent table.o-tab td { display: flex; gap: var(--cds-gap-sm); border: 0; padding: 2px 0; text-align: left; }
   .ent table.o-tab td::before { content: attr(data-l); flex: 0 0 7.5em; color: var(--color-fg-muted); }
   .ent table.o-tab td > div { display: none; }
+  .ent table.o-tab tr.o-grp td { display: block; }
+  .ent table.o-tab tr.o-grp td::before { content: none; }
+  .ent table.o-tab tr.o-grp td > div { display: block; }
+  .ent table.o-tab tr.o-item td:first-child { padding-left: 0; }
   .ent #o-lista .tw { max-height: none; }
 }
 .ent details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
@@ -163,7 +170,7 @@ a { color: #7fb0ff; }
       <datalist id="o-eq-lista" data-draw="o-eq-lista" data-source="equipes"></datalist>
       <div class="tw">
         <table class="o-tab" data-source="o_linhas" data-row-key="id">
-          <thead><tr><th data-field="setor">Setor</th><th data-field="equipamento">Equipamento / serviço</th><th data-field="material">Material</th><th class="n" data-field="qtde">Qtde</th><th class="n" data-field="v_total">Valor</th><th data-field="equipe">Equipe</th><th data-field="grupo">Situação</th><th data-field="situacao">Follow-up</th></tr></thead>
+          <thead><tr><th data-field="material">Material</th><th class="n" data-field="qtde">Qtde</th><th class="n" data-field="v_total">Valor</th><th data-field="equipe">Equipe</th><th data-field="grupo">Situação</th><th data-field="situacao">Follow-up</th></tr></thead>
           <tbody data-draw="o-tb"></tbody>
         </table>
       </div>
