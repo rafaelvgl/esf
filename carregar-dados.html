@@ -66,7 +66,8 @@ import * as F from './fb-comum.js';
 const NOMES = {
   materiais: 'Follow-up de materiais', orcamento: 'Orçamento de materiais', os: 'Ordens de serviço',
   apontamento: 'Apontamento de horas', custos: 'Custos', custos_materiais: 'Custos de materiais',
-  alocacao: 'Alocação da mão de obra', excecoes: 'Calendário de exceções', atividades: 'Serviços (relação do Zé)', equipes: 'Equipes'
+  alocacao: 'Alocação da mão de obra', excecoes: 'Calendário de exceções', atividades: 'Serviços (relação do Zé)', equipes: 'Equipes',
+  comissionamento: 'Comissionamento e marcos', seguranca: 'Segurança (eventos)'
 };
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

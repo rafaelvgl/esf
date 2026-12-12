@@ -1,0 +1,42 @@
+# Modelo para o repositório PRIVADO de dados (rafaelvgl/esf-dados), em .github/workflows/carga-firebase.yml.
+# Lá ficam os JSON de cada dia (pasta AAAA-MM-DD/) e o secret FIREBASE_SERVICE_ACCOUNT.
+name: Carga no Firebase
+on:
+  push:
+    branches: [main]
+    paths: ['20*/**', 'painel/**']
+  workflow_dispatch:
+    inputs:
+      ref_codigo: { description: 'Branch do código no repositório esf', default: main }
+permissions:
+  contents: write   # para guardar o mapa de ids do orçamento
+concurrency: { group: carga-firebase, cancel-in-progress: false }
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: dados }
+      - uses: actions/checkout@v4
+        with: { repository: rafaelvgl/esf, path: codigo, ref: "${{ inputs.ref_codigo || 'main' }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r codigo/etl/requirements.txt
+      - name: Gravar datasets no Firestore
+        working-directory: codigo
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python -m etl.carregar_firestore ../dados
+      - name: Gravar os arquivos prontos do painel (pasta painel/)
+        working-directory: codigo
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -f etl/carregar_json.py ]; then python -m etl.carregar_json ../dados; else echo "código ainda sem carregar_json"; fi
+      - name: Guardar o mapa de ids do orçamento
+        working-directory: dados
+        run: |
+          git config user.name "carga-firebase"
+          git config user.email "carga-firebase@users.noreply.github.com"
+          git add ids_orcamento.json
+          git diff --cached --quiet || (git commit -m "Atualiza ids do orçamento" && git push)

@@ -43,6 +43,15 @@ service cloud.firestore {
         && request.resource.data.equipe.size() <= 20;
     }
 
+    // Situação de cada etapa do comissionamento e de cada marco, marcada no painel.
+    match /esf2627_comissionamento_status/{etapa} {
+      allow read: if esfUsuario();
+      allow delete: if esfUsuario() && etapa.matches('[a-z0-9_-]{1,40}');
+      allow create, update: if esfUsuario() && etapa.matches('[a-z0-9_-]{1,40}')
+        && request.resource.data.keys().hasOnly(['status', 'atualizado_em'])
+        && request.resource.data.status in ['Não iniciada', 'Em andamento', 'Concluída'];
+    }
+
     // Todo o resto fica fechado.
     match /{documento=**} {
       allow read, write: if false;
