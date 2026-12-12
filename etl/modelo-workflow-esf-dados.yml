@@ -1,5 +1,4 @@
-# Modelo para o repositório PRIVADO de dados (ex.: rafaelvgl/esf-dados).
-# Copie para .github/workflows/carga-firebase.yml naquele repositório.
+# Modelo para o repositório PRIVADO de dados (rafaelvgl/esf-dados), em .github/workflows/carga-firebase.yml.
 # Lá ficam os JSON de cada dia (pasta AAAA-MM-DD/) e o secret FIREBASE_SERVICE_ACCOUNT.
 name: Carga no Firebase
 on:
@@ -7,6 +6,8 @@ on:
     branches: [main]
     paths: ['20*/**']
   workflow_dispatch:
+    inputs:
+      ref_codigo: { description: 'Branch do código no repositório esf', default: main }
 permissions:
   contents: write   # para guardar o mapa de ids do orçamento
 concurrency: { group: carga-firebase, cancel-in-progress: false }
@@ -17,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: dados }
       - uses: actions/checkout@v4
-        with: { repository: rafaelvgl/esf, path: codigo }
+        with: { repository: rafaelvgl/esf, path: codigo, ref: "${{ inputs.ref_codigo || 'main' }}" }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -r codigo/etl/requirements.txt
