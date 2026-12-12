@@ -8,6 +8,7 @@ on:
     paths: ['etl/**', '.github/workflows/teste-firebase.yml']
 permissions:
   contents: read
+concurrency: { group: teste-firebase, cancel-in-progress: false }
 jobs:
   teste:
     runs-on: ubuntu-latest
