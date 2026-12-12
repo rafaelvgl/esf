@@ -1,6 +1,6 @@
 # Painel Entressafra 26/27 – Rondon
 
-Painel estático (HTML + JavaScript) com as abas Follow-up de materiais, Cronograma de serviços e Custos.
+Painel estático (HTML + JavaScript) com as abas Visão geral (prazo, custo, segurança e datas marco), Materiais, Cronograma, Custos e Comissionamento.
 O site (GitHub Pages ou Firebase Hosting) só tem o código. Os dados ficam no Firestore e só aparecem para contas Google liberadas.
 
 ## Arquivos do site
@@ -8,7 +8,7 @@ O site (GitHub Pages ou Firebase Hosting) só tem o código. Os dados ficam no F
 - `index.html`: o painel. Pede login com conta Google.
 - `carregar-dados.html`: página do administrador para subir os arquivos da semana e liberar contas.
 - `dash-lite.js`: faz os cálculos, desenha e guarda os filtros de cada pessoa no navegador.
-- `materiais.js`, `orcamento.js`, `planejamento.js`, `cronograma.js`, `custos.js`: uma parte do painel cada.
+- `materiais.js`, `orcamento.js`, `planejamento.js`, `cronograma.js`, `custos.js`, `comissionamento.js`, `visao.js`: uma parte do painel cada.
 - `firebase.js`, `fb-comum.js` e `firebase-config.js`: login e conexão com o Firestore.
 - `firestore.rules` e `firebase.json`: regras do banco e configuração do Firebase Hosting.
 
@@ -30,6 +30,7 @@ Os arquivos de dados vêm num pacote separado e **não vão para o GitHub**. Ele
 | `esf2627_usuarios` | a própria conta, ou administrador | só administrador |
 | `esf2627_dados` (arquivos da semana) | conta liberada | só administrador |
 | `esf2627_orcamento_equipes` (equipe de cada linha do orçamento) | conta liberada | conta liberada, só o campo `equipe` |
+| `esf2627_comissionamento_status` (situação marcada de cada etapa) | conta liberada | conta liberada, só `status` (Não iniciada, Em andamento, Concluída) |
 
 Qualquer outra leitura ou gravação é recusada. O login exige conta Google com e-mail confirmado.
 
@@ -69,6 +70,8 @@ O nome do arquivo diz para onde ele vai:
 | `apontamento.csv` | apontamento de horas da semana |
 | `custos.json`, `custos_materiais.json` | planilha de custos da indústria |
 | `alocacao.json`, `excecoes.json`, `atividades.json`, `equipes.json` | plano de mão de obra e serviços |
+| `comissionamento.json` | etapas, atividades e marcos da partida (aba Comissionamento e datas marco) |
+| `seguranca.json` | eventos de segurança da entressafra (pilar Segurança) |
 
 Os arquivos `.json` são gerados a partir das planilhas do sistema. `os.csv` e `apontamento.csv` podem ser preenchidos direto, mantendo os nomes das colunas da primeira linha (separador vírgula ou ponto e vírgula).
 
@@ -99,3 +102,10 @@ python -m etl.carregar_firestore ../esf-dados --simular           # mostra o que
 `carregar_firestore` grava `materiais`, `orcamento`, `atividades_equipe` e `mudancas` (o que mudou desde o relatório anterior: materiais novos ou com situação nova, itens novos no orçamento, atividades novas por equipe), no mesmo formato da página de carga.
 
 O workflow `Teste da conexão com o Firebase` grava, lê e apaga três linhas fictícias em `esf2627_etl_teste`, para conferir o secret sem usar dados da usina.
+
+### Arquivos prontos do painel (`painel/` no repositório de dados)
+
+`comissionamento.json` e `seguranca.json` não vêm de PDF: ficam prontos na pasta `painel/` do repositório privado e são gravados por `python -m etl.carregar_json ../esf-dados` (use `--simular` para só conferir). Também podem ser enviados pela página de carga.
+
+- `comissionamento.json`: `{"rows": [{"id", "tipo" (etapa, atividade ou marco), "titulo", "inicio", "fim" (AAAA-MM-DD), "dias", "area", "caldeiras", "bagaco_t", "marco", "risco", "obs", "fonte"}]}`. O `id` é a chave da situação marcada no painel; mantenha o mesmo id ao editar uma etapa.
+- `seguranca.json`: `{"rows": [{"data": "AAAA-MM-DD", "tipo": "Acidente com afastamento" | "Acidente sem afastamento" | "Quase acidente" | ..., "descricao", "area"}]}`.
