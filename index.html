@@ -490,12 +490,12 @@ a { color: #7fb0ff; }
       <div class="card" id="p-c-serv" data-embeddable>
         <div class="lbl">Horas de serviço no plano</div>
         <div class="big"><span data-draw="p-k-serv" data-source="p_kpi" data-field="h_servico" data-row="0" class="dash-skeleton">—</span></div>
-        <div class="delta"><span data-draw="p-k-sprop" data-source="p_kpi" data-field="h_servico_prop" data-row="0">—</span> h de equipes próprias · <span data-draw="p-k-sterc" data-source="p_kpi" data-field="h_servico_terc" data-row="0">—</span> h de equipes sem alocação</div>
+        <div class="delta"><span data-draw="p-k-sprop" data-source="p_kpi" data-field="h_servico_prop" data-row="0">—</span> de equipes próprias · <span data-draw="p-k-sterc" data-source="p_kpi" data-field="h_servico_terc" data-row="0">—</span> de equipes sem alocação</div>
       </div>
       <div class="card" id="p-c-disp" data-embeddable>
         <div class="lbl">Horas disponíveis das equipes próprias</div>
         <div class="big"><span data-draw="p-k-disp" data-source="p_kpi" data-field="h_disp" data-row="0" class="dash-skeleton">—</span></div>
-        <div class="delta"><span data-draw="p-k-pess" data-source="p_kpi" data-field="pessoas" data-row="0">—</span> pessoas · o relatório soma <span data-draw="p-k-arq" data-source="p_kpi" data-field="h_arquivo" data-row="0">—</span> h</div>
+        <div class="delta"><span data-draw="p-k-pess" data-source="p_kpi" data-field="pessoas" data-row="0">—</span> pessoas · o relatório soma <span data-draw="p-k-arq" data-source="p_kpi" data-field="h_arquivo" data-row="0">—</span></div>
       </div>
       <div class="card" id="p-c-saldo" data-embeddable>
         <div class="lbl">Saldo das equipes próprias</div>
@@ -513,10 +513,6 @@ a { color: #7fb0ff; }
       <div class="filters">
         <select class="dash-select" data-draw="p-f-st" aria-label="Setor" data-source="p_equipe"></select>
         <select class="dash-select" data-draw="p-f-eq" aria-label="Equipe" data-source="p_equipe"></select>
-        <select class="dash-select" id="p-f-fer" aria-label="Feriados">
-          <option value="todos">Natal e Ano Novo parados para todos</option>
-          <option value="arquivo">Feriados só como estão no relatório</option>
-        </select>
       </div>
       <p class="sub" style="margin:0">Os filtros de setor e equipe valem para a curva e para as tabelas abaixo.</p>
     </div>
@@ -587,10 +583,10 @@ a { color: #7fb0ff; }
 
     <div class="panel aviso" id="p-conferencia">
       <h2>Conferência do relatório de alocação</h2>
-      <p class="sub">As somas batem. Os pontos abaixo mudam a disponibilidade e valem um ajuste no sistema.</p>
+      <p class="sub">As somas batem. Cada ponto traz o que a gerência decidiu em 13/12/2026, e a disponibilidade do painel já está calculada assim. Horas em HH:MM.</p>
       <div class="tw">
         <table data-source="p_erros" data-row-key="id">
-          <thead><tr><th data-field="item">Ponto</th><th data-field="detalhe">O que foi visto</th><th class="n" data-field="impacto">Efeito nas horas</th></tr></thead>
+          <thead><tr><th data-field="item">Ponto</th><th data-field="detalhe">O que foi visto</th><th data-field="decisao">Decisão</th><th class="n" data-field="impacto">Efeito nas horas</th></tr></thead>
           <tbody data-draw="p-tb-err"></tbody>
         </table>
       </div>
@@ -715,7 +711,7 @@ a { color: #7fb0ff; }
       <div class="notas-tit">Notas e fontes</div>
       <details>
         <summary>Resumo da aba em texto</summary>
-        <p class="lead">O plano tem <b data-draw="p-t-serv" data-source="p_kpi" data-field="h_servico" data-row="0">—</b> h de serviço em <b data-draw="p-t-ativ" data-source="p_kpi" data-field="atividades" data-row="0">—</b> atividades. As equipes próprias têm <b data-draw="p-t-disp" data-source="p_kpi" data-field="h_disp" data-row="0">—</b> h disponíveis, e <b data-draw="p-t-falta" data-source="p_kpi" data-field="falta" data-row="0">—</b> delas não fecham o serviço até o fim do período.</p>
+        <p class="lead">O plano tem <b data-draw="p-t-serv" data-source="p_kpi" data-field="h_servico" data-row="0">—</b> de serviço em <b data-draw="p-t-ativ" data-source="p_kpi" data-field="atividades" data-row="0">—</b> atividades. As equipes próprias têm <b data-draw="p-t-disp" data-source="p_kpi" data-field="h_disp" data-row="0">—</b> disponíveis, e <b data-draw="p-t-falta" data-source="p_kpi" data-field="falta" data-row="0">—</b> delas não fecham o serviço até o fim do período.</p>
         <p class="lead">Até <b data-draw="cr-t-corte" data-source="c_kpi" data-field="corte" data-row="0">—</b>, a aderência de horas está em <b data-draw="cr-t-ah" data-source="c_kpi" data-field="ader_horas" data-row="0">—</b> e a de execução em <b data-draw="cr-t-ae" data-source="c_kpi" data-field="ader_exec" data-row="0">—</b>. <b data-draw="cr-t-atr" data-source="c_kpi" data-field="atrasadas" data-row="0">—</b> OS passaram do fim previsto sem conclusão.</p>
       </details>
       <details>

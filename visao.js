@@ -160,8 +160,8 @@ dash.calc('v_seg', {
     el.replaceChildren(
       card('materiais', 'Materiais', o ? fPct(o.linhas ? o.chegou / o.linhas : 0) : null,
         o ? fInt(o.chegou) + ' de ' + fInt(o.linhas) + ' linhas chegaram' + (m ? ' · ' + fInt(m.pendentes) + ' pendentes no follow-up' : '') : 'sem orçamento carregado', o && o.linhas ? o.chegou / o.linhas : null, 'var(--c-custo)'),
-      card('cronograma', 'Cronograma', c && c.ader_horas != null ? fPct(c.ader_horas) : p ? fH(p.h_servico) + ' h' : null,
-        c && c.ader_horas != null ? 'aderência de horas · ' + fInt(c.atrasadas) + ' OS atrasadas' : p ? 'de serviço no plano · saldo ' + fH(p.saldo) + ' h' : 'sem plano carregado', c && c.ader_horas != null ? Math.min(1, c.ader_horas) : null, 'var(--c-prazo)'),
+      card('cronograma', 'Cronograma', c && c.ader_horas != null ? fPct(c.ader_horas) : p ? window.PLAN.hm(p.h_servico * 60) : null,
+        c && c.ader_horas != null ? 'aderência de horas · ' + fInt(c.atrasadas) + ' OS atrasadas' : p ? 'de serviço no plano · saldo ' + window.PLAN.hm(p.saldo * 60) : 'sem plano carregado', c && c.ader_horas != null ? Math.min(1, c.ader_horas) : null, 'var(--c-prazo)'),
       card('custos', 'Custos', k ? fBRL(k.total) : null, k ? fInt(k.lancamentos) + ' lançamentos desde ' + fData(window.INICIO_ESF) : 'sem custos carregados', null),
       card('comissionamento', 'Comissionamento', cm ? cm.concluidas + ' / ' + cm.total : null,
         cm ? (cm.prox_titulo ? 'próxima: ' + cm.prox_titulo + ' · ' + CM.fDM(cm.prox_data) : 'tudo concluído') : 'sem etapas carregadas', cm ? cm.pct : null, 'var(--color-ok)'));
