@@ -186,6 +186,74 @@ a { color: #7fb0ff; }
   .ent table.cm-tab td > div { display: block; }
 }
 @media print { .ent .notas details { break-inside: avoid; } }
+
+/* ---------- Serviços terceiros em RDN ---------- */
+.ent .tc-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: 8px; overflow: hidden; }
+.ent .tc-seg button { font: inherit; font-size: 13.5px; min-height: 36px; padding: 0 14px; border: 0; background: var(--color-panel); color: var(--color-fg-muted); cursor: pointer; }
+.ent .tc-seg button + button { border-left: 1px solid var(--color-border-line); }
+.ent .tc-seg button[aria-pressed="true"] { background: var(--color-panel-2); color: var(--color-fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--c-prazo); }
+.ent .tc-tw { overflow-x: auto; }
+.ent table.tc-tab { min-width: 1180px; font-size: 13px; }
+.ent table.tc-tab th { position: static; white-space: nowrap; }
+.ent table.tc-tab td { vertical-align: middle; }
+.ent table.tc-tab th.tc-g, .ent table.tc-tab td.tc-g { width: 38%; padding-left: 0; padding-right: 0; }
+.ent .tc-fase { min-width: 300px; }
+.ent tr.tc-tot td { background: var(--color-panel-2); font-weight: 650; }
+.ent tr.tc-grp td { border-top: 1px solid var(--color-border-line); font-weight: 600; }
+.ent tr.tc-sub td { font-weight: 400; color: var(--color-fg); }
+.ent tr.tc-sub td.tc-fase { padding-left: 46px; }
+.ent tr.tc-novo td { padding-left: 46px; }
+.ent .tc-tg { width: 28px; height: 28px; margin-right: 8px; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--color-panel-2); color: var(--color-fg); font: 700 16px/1 var(--font-anthropic-sans); cursor: pointer; vertical-align: middle; }
+.ent .tc-setor { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: rgba(91,156,246,.14); color: var(--c-prazo); vertical-align: middle; }
+.ent .tc-desc { display: block; margin: 4px 0 0 36px; font-weight: 400; color: var(--color-fg-muted); line-height: 1.4; }
+.ent .tc-nota { display: block; color: var(--color-warn); font-size: 12px; }
+.ent .tc-st { display: inline-block; min-width: 104px; text-align: center; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ent .tc-s-ok { background: rgba(63,191,127,.16); color: var(--color-ok); }
+.ent .tc-s-late { background: rgba(240,96,106,.16); color: var(--color-bad); }
+.ent .tc-s-run { background: rgba(232,163,61,.16); color: var(--color-warn); }
+.ent .tc-s-none { background: var(--color-panel-2); color: var(--color-fg-muted); }
+.ent input.tc-real { font: inherit; width: 64px; text-align: right; padding: 3px 6px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); }
+.ent input.tc-real.erro { border-color: var(--color-bad); }
+.ent .tc-mini { font: inherit; font-size: 12.5px; cursor: pointer; background: none; border: 1px solid var(--color-border-line); border-radius: 6px; color: var(--color-fg); padding: 4px 9px; white-space: nowrap; display: inline-block; }
+.ent .tc-mini:hover, .ent .tc-mini.on { border-color: var(--c-prazo); }
+.ent .tc-acoes { white-space: nowrap; }
+.ent .tc-acoes .tc-mini + .tc-mini { margin-left: 6px; }
+.ent .tc-track { position: relative; height: 30px; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100% / var(--sem) - 1px), var(--cds-chart-grid) calc(100% / var(--sem) - 1px), var(--cds-chart-grid) calc(100% / var(--sem))); }
+.ent .tc-pb { position: absolute; top: 8px; height: 14px; border-radius: 3px; background: rgba(91,156,246,.38); }
+.ent .tc-rb { position: absolute; top: 11px; height: 8px; border-radius: 2px; background: var(--color-ok); }
+.ent .tc-total .tc-pb { background: rgba(91,156,246,.7); }
+.ent tr.tc-sub .tc-pb { top: 10px; height: 10px; } .ent tr.tc-sub .tc-rb { top: 12px; height: 6px; }
+.ent .tc-hoje { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bad); z-index: 2; pointer-events: none; }
+.ent .tc-tbd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--color-fg-muted); }
+.ent .tc-meses { display: flex; border-bottom: 1px solid var(--color-border-line); }
+.ent .tc-meses div, .ent .tc-sems div { font-size: 11.5px; font-weight: 500; text-align: center; overflow: hidden; border-left: 1px solid var(--color-border-line); }
+.ent .tc-sems { display: grid; grid-template-columns: repeat(var(--sem), minmax(0, 1fr)); }
+.ent tr.tc-fotos td { background: var(--color-bg); padding: 12px 14px 14px 46px; }
+.ent .tc-fotos-cab { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.ent .tc-fotos-cab strong { margin-right: 8px; }
+.ent input.tc-leg { min-width: 240px; }
+.ent .tc-arq { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.ent .tc-btn-foto { border-color: var(--c-prazo); background: rgba(91,156,246,.14); padding: 7px 12px; }
+.ent .tc-sem { margin-top: 8px; }
+.ent .tc-sem-t { font-size: 12px; color: var(--color-fg-muted); margin-bottom: 6px; }
+.ent .tc-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ent .tc-thumb { font: inherit; font-size: 11.5px; color: var(--color-fg-muted); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 4px; width: 150px; cursor: pointer; text-align: left; }
+.ent .tc-thumb img { display: block; width: 100%; height: 100px; object-fit: cover; border-radius: 5px; margin-bottom: 4px; }
+.ent .tc-thumb span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-dlg { background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 20px; width: min(560px, 94vw); }
+.tc-dlg::backdrop { background: rgba(0,0,0,.6); }
+.tc-dlg h3 { margin: 0 0 12px; font-size: 17px; }
+.tc-dlg label { display: block; font-size: 12.5px; color: var(--color-fg-muted); margin: 10px 0 4px; }
+.tc-dlg input, .tc-dlg textarea, .tc-dlg select { font: inherit; font-size: 15px; width: 100%; padding: 8px 10px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-bg); color: var(--color-fg); }
+.tc-dlg textarea { min-height: 76px; resize: vertical; }
+.tc-dlg .tc-lin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tc-dlg .tc-bts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+.tc-dlg button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--color-border-line); background: none; color: var(--color-fg); padding: 8px 16px; min-height: 40px; }
+.tc-dlg button.prim { background: var(--color-fg); color: var(--color-bg); font-weight: 600; }
+.tc-dlg button.perigo { color: var(--color-bad); border-color: rgba(240,96,106,.5); margin-left: auto; }
+.tc-dlg .tc-msg { font-size: 12.5px; color: var(--color-warn); min-height: 1em; margin-top: 8px; }
+#tc-foto { width: min(1000px, 96vw); }
+#tc-foto img { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto 10px; border-radius: 8px; }
 </style>
 
 <div class="ent">
@@ -212,6 +280,7 @@ a { color: #7fb0ff; }
       <button type="button" role="tab" aria-selected="false" data-tab="cronograma">Cronograma</button>
       <button type="button" role="tab" aria-selected="false" data-tab="custos">Custos</button>
       <button type="button" role="tab" aria-selected="false" data-tab="comissionamento">Comissionamento</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="terceiros">Serviços terceiros</button>
     </nav>
   </header>
 
@@ -973,7 +1042,86 @@ a { color: #7fb0ff; }
       </details>
     </div>
   </section>
+
+  <section class="aba" id="terceiros" data-tab-panel hidden>
+    <div class="aba-cab" id="tc-topo">
+      <div><h2>Serviços terceiros em RDN</h2><p class="fonte">Cronograma dos serviços de terceiros da entressafra · previsto pelas datas, realizado lançado no painel · foto semanal de cada subitem</p></div>
+    </div>
+    <p class="aviso-fb" id="tc-aviso" hidden></p>
+
+    <div class="cards" id="tc-cartoes">
+      <div class="card destaque-ok"><div class="lbl">Realizado</div><div class="big"><span id="tc-k-real" class="dash-skeleton">—</span></div><div class="delta" id="tc-k-fora">—</div></div>
+      <div class="card destaque-prazo"><div class="lbl" id="tc-k-prev-l">Previsto até hoje</div><div class="big"><span id="tc-k-prev" class="dash-skeleton">—</span></div><div class="delta">pelas datas de início e fim</div></div>
+      <div class="card"><div class="lbl">Desvio</div><div class="big"><span id="tc-k-desv" class="dash-skeleton">—</span></div><div class="delta">realizado menos previsto</div></div>
+      <div class="card"><div class="lbl">Término previsto</div><div class="big"><span id="tc-k-fim" class="dash-skeleton">—</span></div><div class="delta">último fim entre os serviços</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="tblhead">
+        <div class="filters">
+          <div class="tc-seg" id="tc-setores" role="group" aria-label="Filtro por setor"></div>
+          <button type="button" class="link-aba" id="tc-abrir">Abrir todos</button>
+          <button type="button" class="link-aba" id="tc-fechar">Fechar todos</button>
+        </div>
+        <button type="button" class="link-aba" id="tc-novo">+ Novo serviço</button>
+      </div>
+      <div class="legend"><span><i class="sw" style="background:rgba(91,156,246,.55)"></i>previsto</span><span><i class="sw" style="background:var(--color-ok)"></i>realizado (% da fase)</span><span><i class="sw" style="background:var(--color-bad);width:3px;height:12px"></i>hoje</span></div>
+      <p id="tc-importar" class="muted" hidden>Nenhum serviço cadastrado ainda. Para começar com a lista da folha, importe o arquivo de serviços (JSON):
+        <label class="link-aba" for="tc-imp-arq" style="display:inline-block">Escolher arquivo</label>
+        <input type="file" id="tc-imp-arq" accept="application/json,.json" class="tc-arq"> <span id="tc-imp-msg"></span></p>
+      <div class="tc-tw">
+        <table class="tc-tab">
+          <thead><tr><th>Fase</th><th>Turno</th><th class="n">Peso</th><th class="n">Início</th><th class="n">Fim</th><th class="n">% Prev.</th><th class="n">% Real</th><th>Status</th><th class="tc-g" id="tc-gcab"></th><th></th></tr></thead>
+          <tbody id="tc-corpo"><tr><td colspan="10" class="muted">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="notas">
+      <div class="notas-tit">Como ler esta aba</div>
+      <details><summary>Como os números são calculados</summary>
+        <ul>
+          <li>% Prev. de cada subitem: dias corridos decorridos (contando hoje) sobre a duração, de 0 a 100%.</li>
+          <li>% de cada serviço: média dos subitens ponderada pela duração. Se algum subitem ainda não tem datas, o previsto sai das datas do serviço e o realizado é a média simples dos subitens.</li>
+          <li>% geral: média dos serviços ponderada pelo peso. Serviço sem peso fica fora do geral; se nenhum serviço do filtro tem peso, vale a média simples.</li>
+          <li>Status: Concluído com 100% real; Atrasado quando o % real lançado está abaixo do previsto; Em andamento depois do início; Não iniciado antes.</li>
+        </ul>
+      </details>
+      <details><summary>Como cadastrar e registrar fotos</summary>
+        <ul>
+          <li>"+ Novo serviço" cria um agrupador (nome, descrição, setor, turno, peso, início e fim). Dentro do serviço aberto, "+ Subitem" cria as etapas.</li>
+          <li>O % real se digita direto na linha e fica gravado para todos.</li>
+          <li>"Fotos" abre as evidências da linha: escolha a semana, escreva o que a foto mostra e toque em "Tirar ou escolher foto". No celular abre a câmera. A foto é reduzida antes de subir.</li>
+          <li>Apagar serviço só para administrador. Apagar foto: quem enviou ou administrador.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
 </div>
+
+<dialog class="tc-dlg" id="tc-dlg" aria-labelledby="tc-f-tit">
+  <form id="tc-form" method="dialog">
+    <h3 id="tc-f-tit">Novo serviço</h3>
+    <label for="tc-f-titulo">Nome</label><input id="tc-f-titulo" name="titulo" required maxlength="200">
+    <div data-so-grupo><label for="tc-f-descricao">Descrição (escopo, materiais, NR)</label><textarea id="tc-f-descricao" name="descricao" maxlength="1000"></textarea></div>
+    <div class="tc-lin" data-so-grupo>
+      <div><label for="tc-f-setor">Setor</label><input id="tc-f-setor" name="setor" list="tc-f-setores" maxlength="40"><datalist id="tc-f-setores"></datalist></div>
+      <div><label for="tc-f-turno">Turno</label><select id="tc-f-turno" name="turno"><option value="">–</option><option>A</option><option>B</option><option>A e B</option></select></div>
+    </div>
+    <div data-so-grupo><label for="tc-f-peso">Peso no geral (%)</label><input id="tc-f-peso" name="peso" type="number" min="0" max="100" step="0.01" inputmode="decimal"></div>
+    <div class="tc-lin">
+      <div><label for="tc-f-inicio">Início</label><input id="tc-f-inicio" name="inicio" type="date"></div>
+      <div><label for="tc-f-fim">Fim</label><input id="tc-f-fim" name="fim" type="date"></div>
+    </div>
+    <p class="tc-msg" id="tc-f-msg" role="status"></p>
+    <div class="tc-bts"><button type="submit" class="prim">Salvar</button><button type="button" id="tc-f-cancelar">Cancelar</button><button type="button" class="perigo" id="tc-f-apagar" hidden>Apagar</button></div>
+  </form>
+</dialog>
+<dialog class="tc-dlg" id="tc-foto" aria-label="Foto de evidência">
+  <img id="tc-foto-img" alt="Foto de evidência">
+  <p id="tc-foto-txt" class="muted"></p>
+  <div class="tc-bts"><button type="button" id="tc-foto-fechar" class="prim">Fechar</button><button type="button" class="perigo" id="tc-foto-apagar" hidden>Apagar foto</button></div>
+</dialog>
 
 <script>
 window.LOC = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] });
@@ -1096,6 +1244,7 @@ window.ENT = {
 <script src="custos.js"></script>
 <script src="comissionamento.js"></script>
 <script src="visao.js"></script>
+<script src="terceiros.js"></script>
 <script>dash._iniciar();</script>
 <script type="module" src="firebase.js"></script>
 </body>

@@ -21,7 +21,9 @@ function storeLocal() {
     },
     assinar(c, cb) { (ouvintes[c] = ouvintes[c] || []).push(cb); avisar(c); },
     async gravar(c, id, d) { const m = ler(c); m[id] = d; localStorage.setItem(chave(c), JSON.stringify(m)); avisar(c); },
-    async apagar(c, id) { const m = ler(c); delete m[id]; localStorage.setItem(chave(c), JSON.stringify(m)); avisar(c); }
+    async apagar(c, id) { const m = ler(c); delete m[id]; localStorage.setItem(chave(c), JSON.stringify(m)); avisar(c); },
+    async atualizar(c, id, d) { const m = ler(c); m[id] = Object.assign({}, m[id] || {}, d); localStorage.setItem(chave(c), JSON.stringify(m)); avisar(c); },
+    async consultar(c, campo, valor) { return Object.entries(ler(c)).map(([id, d]) => ({ id, ...d })).filter((r) => r[campo] === valor); }
   };
 }
 
@@ -29,7 +31,9 @@ const storeFirestore = {
   lerDataset: (id) => F.lerDataset(id),
   assinar: (c, cb) => F.assinar(c, cb),
   gravar: (c, id, d) => F.gravarLinha(c, id, d),
-  apagar: (c, id) => F.apagarLinha(c, id)
+  apagar: (c, id) => F.apagarLinha(c, id),
+  atualizar: (c, id, d) => F.atualizarLinha(c, id, d),
+  consultar: (c, campo, valor) => F.consultarLinhas(c, campo, valor)
 };
 
 function liberarPainel(store) {
@@ -67,6 +71,7 @@ $('#btn-sair').forEach((b) => b.addEventListener('click', async () => { await F.
       modoLogin(false);
       $('#login-msg').forEach((m) => { m.hidden = true; });
       $('#link-carga').forEach((a) => { a.hidden = !p.admin; });
+      window.painelAdmin = !!p.admin;
       if (!liberado) { liberado = true; liberarPainel(storeFirestore); }
     });
   } catch (e) {

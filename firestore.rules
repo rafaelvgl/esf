@@ -52,6 +52,31 @@ service cloud.firestore {
         && request.resource.data.status in ['Não iniciada', 'Em andamento', 'Concluída'];
     }
 
+    // Serviços terceiros em RDN: serviços (tipo grupo) e subitens (tipo sub), digitados no painel.
+    match /esf2627_terceiros/{linha} {
+      allow read: if esfUsuario();
+      allow delete: if esfAdmin();
+      allow create, update: if esfUsuario() && linha.matches('[a-z0-9_-]{1,40}')
+        && request.resource.data.keys().hasOnly(['tipo', 'pai', 'item', 'titulo', 'descricao', 'setor', 'turno', 'peso',
+             'inicio', 'fim', 'real', 'ordem', 'nota', 'fotos', 'por', 'atualizado_em'])
+        && request.resource.data.tipo in ['grupo', 'sub']
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() <= 200
+        && (!('descricao' in request.resource.data) || request.resource.data.descricao.size() <= 1000)
+        && (!('real' in request.resource.data) || request.resource.data.real == null
+            || (request.resource.data.real is number && request.resource.data.real >= 0 && request.resource.data.real <= 100));
+    }
+
+    // Fotos semanais de cada linha (JPEG reduzido no próprio documento). Apaga quem enviou ou administrador.
+    match /esf2627_terceiros_fotos/{foto} {
+      allow read: if esfUsuario();
+      allow create: if esfUsuario() && foto.matches('[a-z0-9_-]{1,80}')
+        && request.resource.data.keys().hasOnly(['linha', 'semana', 'legenda', 'img', 'por', 'atualizado_em'])
+        && request.resource.data.img is string && request.resource.data.img.size() < 900000
+        && request.resource.data.legenda is string && request.resource.data.legenda.size() <= 200
+        && request.resource.data.por == esfEmail();
+      allow delete: if esfAdmin() || (esfUsuario() && resource.data.por == esfEmail());
+    }
+
     // Todo o resto fica fechado.
     match /{documento=**} {
       allow read, write: if false;

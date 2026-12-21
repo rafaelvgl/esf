@@ -97,6 +97,17 @@ export async function gravarLinha(nome, id, dados) {
   const { fs, db } = await firebase();
   return fs.setDoc(fs.doc(db, col(nome), id), { ...dados, atualizado_em: fs.serverTimestamp() });
 }
+// Grava só os campos informados, mantendo os outros (mapas como "fotos" se mesclam).
+export async function atualizarLinha(nome, id, dados) {
+  const { fs, db } = await firebase();
+  return fs.setDoc(fs.doc(db, col(nome), id), { ...dados, atualizado_em: fs.serverTimestamp() }, { merge: true });
+}
+// Linhas de uma coleção com campo == valor (usado para buscar as fotos de uma linha só quando abertas).
+export async function consultarLinhas(nome, campo, valor) {
+  const { fs, db } = await firebase();
+  const s = await fs.getDocs(fs.query(fs.collection(db, col(nome)), fs.where(campo, '==', valor)));
+  return s.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
 export async function apagarLinha(nome, id) {
   const { fs, db } = await firebase();
   return fs.deleteDoc(fs.doc(db, col(nome), id));

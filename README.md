@@ -1,6 +1,6 @@
 # Painel Entressafra 26/27 – Rondon
 
-Painel estático (HTML + JavaScript) com as abas Visão geral (prazo, custo, segurança e datas marco), Materiais, Cronograma, Custos e Comissionamento.
+Painel estático (HTML + JavaScript) com as abas Visão geral (prazo, custo, segurança e datas marco), Materiais, Cronograma, Custos, Comissionamento e Serviços terceiros.
 O site (GitHub Pages ou Firebase Hosting) só tem o código. Os dados ficam no Firestore e só aparecem para contas Google liberadas.
 
 ## Arquivos do site
@@ -8,7 +8,7 @@ O site (GitHub Pages ou Firebase Hosting) só tem o código. Os dados ficam no F
 - `index.html`: o painel. Pede login com conta Google.
 - `carregar-dados.html`: página do administrador para subir os arquivos da semana e liberar contas.
 - `dash-lite.js`: faz os cálculos, desenha e guarda os filtros de cada pessoa no navegador.
-- `materiais.js`, `orcamento.js`, `planejamento.js`, `cronograma.js`, `custos.js`, `comissionamento.js`, `visao.js`: uma parte do painel cada.
+- `materiais.js`, `orcamento.js`, `planejamento.js`, `cronograma.js`, `custos.js`, `comissionamento.js`, `visao.js`, `terceiros.js`: uma parte do painel cada.
 - `firebase.js`, `fb-comum.js` e `firebase-config.js`: login e conexão com o Firestore.
 - `firestore.rules` e `firebase.json`: regras do banco e configuração do Firebase Hosting.
 
@@ -31,6 +31,8 @@ Os arquivos de dados vêm num pacote separado e **não vão para o GitHub**. Ele
 | `esf2627_dados` (arquivos da semana) | conta liberada | só administrador |
 | `esf2627_orcamento_equipes` (equipe de cada linha do orçamento) | conta liberada | conta liberada, só o campo `equipe` |
 | `esf2627_comissionamento_status` (situação marcada de cada etapa) | conta liberada | conta liberada, só `status` (Não iniciada, Em andamento, Concluída) |
+| `esf2627_terceiros` (serviços terceiros e subitens) | conta liberada | conta liberada cria e edita; só administrador apaga |
+| `esf2627_terceiros_fotos` (foto semanal de cada linha) | conta liberada | conta liberada envia; apaga quem enviou ou administrador |
 
 Qualquer outra leitura ou gravação é recusada. O login exige conta Google com e-mail confirmado.
 
@@ -109,3 +111,10 @@ O workflow `Teste da conexão com o Firebase` grava, lê e apaga três linhas fi
 
 - `comissionamento.json`: `{"rows": [{"id", "tipo" (etapa, atividade ou marco), "titulo", "inicio", "fim" (AAAA-MM-DD), "dias", "area", "caldeiras", "bagaco_t", "marco", "risco", "obs", "fonte"}]}`. O `id` é a chave da situação marcada no painel; mantenha o mesmo id ao editar uma etapa.
 - `seguranca.json`: `{"rows": [{"data": "AAAA-MM-DD", "tipo": "Acidente com afastamento" | "Acidente sem afastamento" | "Quase acidente" | ..., "descricao", "area"}]}`.
+
+## Aba Serviços terceiros em RDN
+
+- Cronograma com agrupadores (serviços) e subitens, Gantt semanal com previsto, realizado e linha de hoje, e filtro por setor.
+- Qualquer conta liberada cadastra serviços e subitens ("+ Novo serviço", "+ Subitem"), lança o % real na linha e registra fotos por semana em "Fotos". A foto é reduzida no navegador (até ~0,7 MB) e fica num documento do Firestore, sem precisar do Cloud Storage.
+- Para começar com a lista da folha, abra a aba com ela vazia e importe o arquivo `servicos-terceiros-rdn.json` (fica fora do GitHub, junto dos outros arquivos de dados).
+- Regras novas: os blocos `esf2627_terceiros` e `esf2627_terceiros_fotos` em `firestore-trecho-entressafra.rules`. Sem elas publicadas, a aba mostra erro de permissão.
