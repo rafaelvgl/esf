@@ -115,6 +115,7 @@ O workflow `Teste da conexão com o Firebase` grava, lê e apaga três linhas fi
 ## Aba Serviços terceiros em RDN
 
 - Cronograma com agrupadores (serviços) e subitens, Gantt semanal com previsto, realizado e linha de hoje, e filtro por setor.
-- Qualquer conta liberada cadastra serviços e subitens ("+ Novo serviço", "+ Subitem"), lança o % real na linha e registra fotos por semana em "Fotos". A foto é reduzida no navegador (até ~0,7 MB) e fica num documento do Firestore, sem precisar do Cloud Storage.
+- Qualquer conta liberada cadastra serviços e subitens ("+ Novo serviço", "+ Subitem"), lança duração (h), pessoas e % real na linha e registra fotos por semana em "Fotos". A foto é reduzida no navegador (até ~0,7 MB) e fica num documento do Firestore, sem precisar do Cloud Storage.
+- HH previsto = duração em horas x pessoas. O serviço soma o HH das etapas.
 - Para começar com a lista da folha, abra a aba com ela vazia e importe o arquivo `servicos-terceiros-rdn.json` (fica fora do GitHub, junto dos outros arquivos de dados).
 - Regras novas: os blocos `esf2627_terceiros` e `esf2627_terceiros_fotos` em `firestore-trecho-entressafra.rules`. Sem elas publicadas, a aba mostra erro de permissão.

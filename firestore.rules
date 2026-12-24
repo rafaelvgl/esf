@@ -58,10 +58,14 @@ service cloud.firestore {
       allow delete: if esfAdmin();
       allow create, update: if esfUsuario() && linha.matches('[a-z0-9_-]{1,40}')
         && request.resource.data.keys().hasOnly(['tipo', 'pai', 'item', 'titulo', 'descricao', 'setor', 'turno', 'peso',
-             'inicio', 'fim', 'real', 'ordem', 'nota', 'fotos', 'por', 'atualizado_em'])
+             'inicio', 'fim', 'horas', 'pessoas', 'real', 'ordem', 'nota', 'fotos', 'por', 'atualizado_em'])
         && request.resource.data.tipo in ['grupo', 'sub']
         && request.resource.data.titulo is string && request.resource.data.titulo.size() <= 200
         && (!('descricao' in request.resource.data) || request.resource.data.descricao.size() <= 1000)
+        && (!('horas' in request.resource.data) || request.resource.data.horas == null
+            || (request.resource.data.horas is number && request.resource.data.horas >= 0 && request.resource.data.horas <= 100000))
+        && (!('pessoas' in request.resource.data) || request.resource.data.pessoas == null
+            || (request.resource.data.pessoas is number && request.resource.data.pessoas >= 0 && request.resource.data.pessoas <= 1000))
         && (!('real' in request.resource.data) || request.resource.data.real == null
             || (request.resource.data.real is number && request.resource.data.real >= 0 && request.resource.data.real <= 100));
     }

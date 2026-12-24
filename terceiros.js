@@ -1,5 +1,5 @@
 // Aba Serviços terceiros em RDN: cronograma dos serviços com Gantt semanal, grupos que abrem,
-// filtro por setor, cadastro de serviços e subitens, % real e foto semanal de cada subitem.
+// filtro por setor, cadastro de serviços e subitens, horas, pessoas e HH previstos, % real e foto semanal de cada subitem.
 // Dados (Firestore, só para contas liberadas):
 //   terceiros       uma linha por serviço (tipo "grupo") ou subitem (tipo "sub", com pai)
 //   terceiros_fotos uma foto por documento (JPEG reduzido), ligada à linha e à semana
@@ -30,6 +30,11 @@
     const tot = dias(a, b) + 1, el = dias(a, hoje()) + 1;
     return Math.max(0, Math.min(100, el / tot * 100));
   }
+  // HH previsto = duração em horas x pessoas. Serviço com subitens soma o HH deles.
+  const val = (v) => (v == null || v === '' || !isFinite(+v) ? null : +v);
+  const hh = (l) => (val(l.horas) == null || val(l.pessoas) == null ? null : val(l.horas) * val(l.pessoas));
+  const somaHH = (vs) => { const ok = vs.filter((v) => v != null); return ok.length ? ok.reduce((x, v) => x + v, 0) : null; };
+  const nhh = (v) => v == null ? '–' : v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
   const temData = (l) => !!(l.inicio && l.fim);
   const real = (l) => (l.real == null || l.real === '' ? null : +l.real);
 
@@ -39,7 +44,7 @@
     return grupos.map((g) => {
       const subs = subsDe(g).map((s) => {
         const ok = temData(s), r = real(s);
-        return { l: s, a: ok ? s.inicio : null, b: ok ? s.fim : null, dur: ok ? dias(s.inicio, s.fim) + 1 : 0, p: ok ? prev(s.inicio, s.fim) : null, r: r || 0, tem: r != null };
+        return { l: s, a: ok ? s.inicio : null, b: ok ? s.fim : null, dur: ok ? dias(s.inicio, s.fim) + 1 : 0, p: ok ? prev(s.inicio, s.fim) : null, r: r || 0, tem: r != null, hh: hh(s) };
       });
       let a = null, b = null, p = null, r = 0, tem = false;
       if (subs.length) {
@@ -61,7 +66,7 @@
         a = temData(g) ? g.inicio : null; b = temData(g) ? g.fim : null;
         p = a ? prev(a, b) : null; r = real(g) || 0; tem = real(g) != null;
       }
-      return { g, subs, a, b, p, r, tem, setor: g.setor || 'Sem setor', peso: g.peso == null || g.peso === '' ? null : +g.peso };
+      return { g, subs, a, b, p, r, tem, setor: g.setor || 'Sem setor', peso: g.peso == null || g.peso === '' ? null : +g.peso, hh: subs.length ? somaHH(subs.map((s) => s.hh)) : hh(g) };
     });
   }
 
@@ -105,6 +110,12 @@
   }
 
   // ---------- desenho ----------
+  // Nome do serviço em até 2 linhas, para todas as linhas terem a mesma altura.
+  function celulaFase(botao, nome, nota) {
+    return h('td', { class: 'tc-fase' }, h('div', { class: 'tc-fase-in' }, botao,
+      h('div', { class: 'tc-txt' + (nota ? ' tc-com-nota' : ''), title: nome + (nota ? ' · ' + nota : '') },
+        h('span', { class: 'tc-nome' }, nome), nota ? h('span', { class: 'tc-nota' }, nota) : null)));
+  }
   function desenhar() {
     const sec = $('terceiros');
     if (!sec || sec.hidden) return;
@@ -147,8 +158,9 @@
     if (TP != null) {
       const [st, sc] = status(TP, TR, TA, vis.some((x) => x.tem));
       linhas.push(h('tr', { class: 'tc-tot' },
-        h('td', { class: 'tc-fase' }, estado.filtro === 'Todos' ? 'Todos os serviços' : 'Setor ' + estado.filtro),
+        h('td', { class: 'tc-set' }), celulaFase(null, estado.filtro === 'Todos' ? 'Todos os serviços' : 'Setor ' + estado.filtro),
         h('td'), h('td', { class: 'n' }, comPeso.length ? num(W.toFixed(2)) + '%' : ''), h('td', { class: 'n' }, dm(TA)), h('td', { class: 'n' }, dm(TB)),
+        h('td'), h('td'), h('td', { class: 'n tc-hh', title: 'Soma do HH dos serviços' }, nhh(somaHH(vis.map((x) => x.hh)))),
         h('td', { class: 'n' }, pct(TP)), h('td', { class: 'n' }, pct(TR)), h('td', {}, h('span', { class: 'tc-st ' + sc }, st)),
         h('td', { class: 'tc-g' }, barra(F, TA, TB, TR, 'tc-total')), h('td')));
     }
@@ -157,12 +169,14 @@
       const [st, sc] = status(x.p, x.r, x.a, x.tem);
       const nf = Object.values(g.fotos || {}).reduce((s, n) => s + (+n || 0), 0);
       linhas.push(h('tr', { class: 'tc-grp' },
-        h('td', { class: 'tc-fase' },
+        h('td', { class: 'tc-set' }, h('span', { class: 'tc-setor', title: x.setor }, x.setor)),
+        celulaFase(
           h('button', { type: 'button', class: 'tc-tg', 'aria-expanded': String(aberto), 'aria-label': (aberto ? 'Fechar' : 'Abrir') + ' o item ' + g.item, onclick: () => { aberto ? estado.abertos.delete(g.id) : estado.abertos.add(g.id); guardarAbertos(); desenhar(); } }, aberto ? '−' : '+'),
-          h('span', {}, g.item + '. ' + (g.titulo || '')), h('span', { class: 'tc-setor' }, x.setor),
-          aberto && g.descricao ? h('span', { class: 'tc-desc' }, g.descricao) : null),
+          g.item + '. ' + (g.titulo || '')),
         h('td', { class: 'nw' }, g.turno || '–'), h('td', { class: 'n' }, x.peso != null ? num(x.peso.toFixed(2)) + '%' : '–'),
         h('td', { class: 'n' }, x.a ? dm(x.a) : '–'), h('td', { class: 'n' }, x.b ? dm(x.b) : '–'),
+        h('td', { class: 'n' }, x.subs.length ? '' : campoPrev(g, 'horas')), h('td', { class: 'n' }, x.subs.length ? '' : campoPrev(g, 'pessoas')),
+        h('td', { class: 'n tc-hh', title: x.subs.length ? 'Soma do HH das etapas: ' + x.subs.filter((s) => s.hh != null).length + ' de ' + x.subs.length + ' com horas e pessoas' : 'Horas x pessoas' }, nhh(x.hh)),
         h('td', { class: 'n' }, pct(x.p)),
         h('td', { class: 'n' }, x.subs.length ? pct(x.r) : campoReal(g)),
         h('td', {}, h('span', { class: 'tc-st ' + sc }, st)),
@@ -171,13 +185,16 @@
           h('button', { type: 'button', class: 'tc-mini', onclick: () => abrirForm('grupo', g) }, 'Editar'),
           !x.subs.length ? botaoFotos(g, nf) : null)));
       if (!x.subs.length && estado.fotosAbertas.has(g.id)) linhas.push(linhaFotos(g));
+      if (aberto && g.descricao) linhas.push(h('tr', { class: 'tc-sub tc-lin-desc' }, h('td', { class: 'tc-set' }), h('td', { colspan: '13' }, h('div', { class: 'tc-desc', title: g.descricao }, g.descricao))));
       if (aberto) {
         x.subs.forEach((s) => {
           const [ss, sc2] = status(s.p, s.r, s.a, s.tem);
           const n2 = Object.values(s.l.fotos || {}).reduce((v, n) => v + (+n || 0), 0);
           linhas.push(h('tr', { class: 'tc-sub' },
-            h('td', { class: 'tc-fase' }, s.l.item + ' ' + (s.l.titulo || ''), s.l.nota ? h('span', { class: 'tc-nota' }, s.l.nota) : null),
+            h('td', { class: 'tc-set' }, h('span', { class: 'tc-setor-sub', title: x.setor }, x.setor)),
+            celulaFase(null, s.l.item + ' ' + (s.l.titulo || ''), s.l.nota),
             h('td'), h('td'), h('td', { class: 'n' }, s.a ? dm(s.a) : '–'), h('td', { class: 'n' }, s.b ? dm(s.b) : '–'),
+            h('td', { class: 'n' }, campoPrev(s.l, 'horas')), h('td', { class: 'n' }, campoPrev(s.l, 'pessoas')), h('td', { class: 'n tc-hh', title: 'Horas x pessoas' }, nhh(s.hh)),
             h('td', { class: 'n' }, pct(s.p)), h('td', { class: 'n' }, campoReal(s.l)),
             h('td', {}, h('span', { class: 'tc-st ' + sc2 }, ss)),
             h('td', { class: 'tc-g' }, barra(F, s.a, s.b, s.r)),
@@ -186,11 +203,11 @@
               botaoFotos(s.l, n2))));
           if (estado.fotosAbertas.has(s.l.id)) linhas.push(linhaFotos(s.l));
         });
-        linhas.push(h('tr', { class: 'tc-sub tc-novo' }, h('td', { colspan: '10' },
+        linhas.push(h('tr', { class: 'tc-sub tc-novo' }, h('td', { class: 'tc-set' }), h('td', { colspan: '13' },
           h('button', { type: 'button', class: 'tc-mini', onclick: () => abrirForm('sub', null, g) }, '+ Subitem em ' + g.item))));
       }
     });
-    if (!vis.length) linhas.push(h('tr', {}, h('td', { colspan: '10', class: 'muted' }, estado.carregado ? 'Nenhum serviço cadastrado ainda.' : 'Carregando…')));
+    if (!vis.length) linhas.push(h('tr', {}, h('td', { colspan: '14', class: 'muted' }, estado.carregado ? 'Nenhum serviço cadastrado ainda.' : 'Carregando…')));
     corpo.replaceChildren(...linhas);
   }
 
@@ -204,6 +221,23 @@
         const val = txt === '' ? null : Math.max(0, Math.min(100, +txt || 0));
         try { await store().atualizar(COL, l.id, { real: val, por: usuario() }); }
         catch (err) { console.error(err); e.target.classList.add('erro'); alert('Não foi possível gravar o % real.'); }
+      }
+    });
+  }
+  // Horas e pessoas previstas, digitadas na linha.
+  function lerPrev(txt, campo) {
+    if (String(txt).trim() === '') return null;
+    const n = Math.max(0, Math.min(campo === 'horas' ? 100000 : 1000, +String(txt).replace(',', '.') || 0));
+    return campo === 'pessoas' ? Math.round(n) : Math.round(n * 100) / 100;
+  }
+  function campoPrev(l, campo) {
+    const v = val(l[campo]);
+    return h('input', {
+      class: 'tc-real tc-prev', type: 'number', min: '0', max: campo === 'horas' ? '100000' : '1000', step: campo === 'horas' ? 'any' : '1', inputmode: campo === 'horas' ? 'decimal' : 'numeric', value: v == null ? '' : String(v), placeholder: '–',
+      'aria-label': (campo === 'horas' ? 'Duração em horas do item ' : 'Pessoas no item ') + l.item,
+      onchange: async (e) => {
+        try { await store().atualizar(COL, l.id, { [campo]: lerPrev(e.target.value, campo), por: usuario() }); }
+        catch (err) { console.error(err); e.target.classList.add('erro'); alert('Não foi possível gravar ' + (campo === 'horas' ? 'a duração' : 'as pessoas') + '. Se for permissão, as regras novas do Firestore ainda não foram publicadas.'); }
       }
     });
   }
@@ -262,7 +296,7 @@
         if (/^data:image\/(jpeg|png|webp);base64,/.test(String(x.img || ''))) im.src = x.img;
         return h('button', { type: 'button', class: 'tc-thumb', onclick: () => verFoto(x, l) }, im, h('span', {}, x.legenda || ''));
       }))));
-    return h('tr', { class: 'tc-fotos' }, h('td', { colspan: '10' },
+    return h('tr', { class: 'tc-fotos' }, h('td', { colspan: '14' },
       h('div', { class: 'tc-fotos-cab' },
         h('strong', {}, 'Evidências de ' + l.item + ' ' + (l.titulo || '')),
         sel, leg,
@@ -326,6 +360,9 @@
     f.elements.peso.value = v.peso == null ? '' : v.peso;
     f.elements.inicio.value = v.inicio || '';
     f.elements.fim.value = v.fim || '';
+    f.elements.horas.value = v.horas == null ? '' : v.horas;
+    f.elements.pessoas.value = v.pessoas == null ? '' : v.pessoas;
+    $('tc-f-previsao').hidden = !!(linha && tipo === 'grupo' && estado.linhas.some((l) => l.pai === linha.id));
     $('tc-f-apagar').hidden = !(linha && window.painelAdmin);
     $('tc-f-msg').textContent = '';
     const d = $('tc-dlg');
@@ -351,6 +388,8 @@
       dados.turno = e.turno.value;
       dados.peso = e.peso.value === '' ? null : Math.max(0, Math.min(100, +String(e.peso.value).replace(',', '.') || 0));
     }
+    // só grava horas e pessoas quando mudam
+    ['horas', 'pessoas'].forEach((c) => { const n = lerPrev(e[c].value, c); if (n !== val((linha || {})[c])) dados[c] = n; });
     $('tc-f-msg').textContent = 'Gravando…';
     try {
       if (linha) await store().atualizar(COL, linha.id, dados);
@@ -382,7 +421,7 @@
       const rows = Array.isArray(j) ? j : (j.rows || []);
       const ok = rows.filter((r) => r && /^[a-z0-9_-]{1,40}$/.test(String(r.id)) && (r.tipo === 'grupo' || r.tipo === 'sub'));
       msg.textContent = 'Gravando ' + ok.length + ' linhas…';
-      const campos = ['tipo', 'pai', 'item', 'titulo', 'descricao', 'setor', 'turno', 'peso', 'inicio', 'fim', 'real', 'ordem', 'nota', 'fotos'];
+      const campos = ['tipo', 'pai', 'item', 'titulo', 'descricao', 'setor', 'turno', 'peso', 'inicio', 'fim', 'horas', 'pessoas', 'real', 'ordem', 'nota', 'fotos'];
       for (const r of ok) {
         const d = {}; campos.forEach((c) => { if (r[c] !== undefined) d[c] = r[c]; });
         d.por = usuario();

@@ -193,32 +193,44 @@ a { color: #1f5fc0; }
 .ent .tc-seg button + button { border-left: 1px solid var(--color-border-line); }
 .ent .tc-seg button[aria-pressed="true"] { background: var(--color-panel-2); color: var(--color-fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--c-prazo); }
 .ent .tc-tw { overflow-x: auto; }
-.ent table.tc-tab { min-width: 1180px; font-size: 13px; }
+/* Esta aba usa mais largura da tela, por causa do número de colunas. */
+@media (min-width: 1400px) { #terceiros { --tc-larg: min(100vw - 64px, 1800px); width: var(--tc-larg); margin-left: calc((100% - var(--tc-larg)) / 2); } }
+.ent table.tc-tab { min-width: 1340px; font-size: 13px; }
 .ent table.tc-tab th { position: static; white-space: nowrap; }
 .ent table.tc-tab td { vertical-align: middle; }
-.ent table.tc-tab th.tc-g, .ent table.tc-tab td.tc-g { width: 38%; padding-left: 0; padding-right: 0; }
+/* Todas as linhas do cronograma com a mesma altura; o nome ocupa no máximo 2 linhas. */
+.ent table.tc-tab tr.tc-tot td, .ent table.tc-tab tr.tc-grp td, .ent table.tc-tab tr.tc-sub td { height: 46px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
+.ent table.tc-tab .tc-set { width: 84px; white-space: nowrap; }
+.ent table.tc-tab th.tc-g, .ent table.tc-tab td.tc-g { width: 32%; padding-left: 0; padding-right: 0; }
 .ent .tc-fase { min-width: 300px; }
+.ent .tc-fase-in { display: flex; align-items: center; gap: 8px; }
+.ent .tc-txt { min-width: 0; line-height: 17px; }
+.ent .tc-nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.ent .tc-com-nota .tc-nome { -webkit-line-clamp: 1; line-clamp: 1; }
 .ent tr.tc-tot td { background: var(--color-panel-2); font-weight: 650; }
 .ent tr.tc-grp td { border-top: 1px solid var(--color-border-line); font-weight: 600; }
 .ent tr.tc-sub td { font-weight: 400; color: var(--color-fg); }
-.ent tr.tc-sub td.tc-fase { padding-left: 46px; }
-.ent tr.tc-novo td { padding-left: 46px; }
-.ent .tc-tg { width: 28px; height: 28px; margin-right: 8px; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--color-panel-2); color: var(--color-fg); font: 700 16px/1 var(--font-anthropic-sans); cursor: pointer; vertical-align: middle; }
-.ent .tc-setor { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: rgba(91,156,246,.14); color: var(--c-prazo); vertical-align: middle; }
-.ent .tc-desc { display: block; margin: 4px 0 0 36px; font-weight: 400; color: var(--color-fg-muted); line-height: 1.4; }
-.ent .tc-nota { display: block; color: var(--color-warn); font-size: 12px; }
+.ent tr.tc-sub td.tc-fase, .ent tr.tc-sub td.tc-set + td[colspan] { padding-left: 46px; }
+.ent .tc-tg { width: 28px; height: 28px; flex: none; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--color-panel-2); color: var(--color-fg); font: 700 16px/1 var(--font-anthropic-sans); cursor: pointer; vertical-align: middle; }
+.ent .tc-setor { display: inline-block; max-width: 110px; overflow: hidden; text-overflow: ellipsis; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: rgba(91,156,246,.14); color: var(--c-prazo); vertical-align: middle; }
+.ent .tc-setor-sub { display: inline-block; max-width: 110px; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; font-size: 11px; color: var(--color-fg-muted); vertical-align: middle; }
+.ent .tc-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--color-fg-muted); line-height: 17px; font-size: 12.5px; }
+.ent .tc-nota { display: block; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-warn); font-size: 12px; }
 .ent .tc-st { display: inline-block; min-width: 104px; text-align: center; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .ent .tc-s-ok { background: rgba(63,191,127,.16); color: var(--color-ok); }
 .ent .tc-s-late { background: rgba(240,96,106,.16); color: var(--color-bad); }
 .ent .tc-s-run { background: rgba(232,163,61,.16); color: var(--color-warn); }
 .ent .tc-s-none { background: var(--color-panel-2); color: var(--color-fg-muted); }
 .ent input.tc-real { font: inherit; width: 64px; text-align: right; padding: 3px 6px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); }
+.ent input.tc-prev { width: 58px; }
+.ent .tc-hh { font-weight: 650; }
+.ent tr.tc-sub td.tc-hh { font-weight: 600; }
 .ent input.tc-real.erro { border-color: var(--color-bad); }
 .ent .tc-mini { font: inherit; font-size: 12.5px; cursor: pointer; background: none; border: 1px solid var(--color-border-line); border-radius: 6px; color: var(--color-fg); padding: 4px 9px; white-space: nowrap; display: inline-block; }
 .ent .tc-mini:hover, .ent .tc-mini.on { border-color: var(--c-prazo); }
 .ent .tc-acoes { white-space: nowrap; }
 .ent .tc-acoes .tc-mini + .tc-mini { margin-left: 6px; }
-.ent .tc-track { position: relative; height: 30px; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100% / var(--sem) - 1px), var(--cds-chart-grid) calc(100% / var(--sem) - 1px), var(--cds-chart-grid) calc(100% / var(--sem))); }
+.ent .tc-track { position: relative; min-width: 370px; height: 30px; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100% / var(--sem) - 1px), var(--cds-chart-grid) calc(100% / var(--sem) - 1px), var(--cds-chart-grid) calc(100% / var(--sem))); }
 .ent .tc-pb { position: absolute; top: 8px; height: 14px; border-radius: 3px; background: rgba(91,156,246,.38); }
 .ent .tc-rb { position: absolute; top: 11px; height: 8px; border-radius: 2px; background: var(--color-ok); }
 .ent .tc-total .tc-pb { background: rgba(91,156,246,.7); }
@@ -1071,8 +1083,8 @@ a { color: #1f5fc0; }
         <input type="file" id="tc-imp-arq" accept="application/json,.json" class="tc-arq"> <span id="tc-imp-msg"></span></p>
       <div class="tc-tw">
         <table class="tc-tab">
-          <thead><tr><th>Fase</th><th>Turno</th><th class="n">Peso</th><th class="n">Início</th><th class="n">Fim</th><th class="n">% Prev.</th><th class="n">% Real</th><th>Status</th><th class="tc-g" id="tc-gcab"></th><th></th></tr></thead>
-          <tbody id="tc-corpo"><tr><td colspan="10" class="muted">Carregando…</td></tr></tbody>
+          <thead><tr><th class="tc-set">Setor</th><th class="tc-fase">Fase</th><th>Turno</th><th class="n">Peso</th><th class="n">Início</th><th class="n">Fim</th><th class="n" title="Duração prevista em horas">Duração (h)</th><th class="n">Pessoas</th><th class="n" title="Horas x pessoas">HH</th><th class="n">% Prev.</th><th class="n">% Real</th><th>Status</th><th class="tc-g" id="tc-gcab"></th><th></th></tr></thead>
+          <tbody id="tc-corpo"><tr><td colspan="14" class="muted">Carregando…</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -1084,13 +1096,14 @@ a { color: #1f5fc0; }
           <li>% Prev. de cada subitem: dias corridos decorridos (contando hoje) sobre a duração, de 0 a 100%.</li>
           <li>% de cada serviço: média dos subitens ponderada pela duração. Se algum subitem ainda não tem datas, o previsto sai das datas do serviço e o realizado é a média simples dos subitens.</li>
           <li>% geral: média dos serviços ponderada pelo peso. Serviço sem peso fica fora do geral; se nenhum serviço do filtro tem peso, vale a média simples.</li>
+          <li>HH previsto: duração em horas x pessoas de cada etapa. O serviço soma o HH das etapas já preenchidas; serviço sem etapas usa as próprias horas e pessoas.</li>
           <li>Status: Concluído com 100% real; Atrasado quando o % real lançado está abaixo do previsto; Em andamento depois do início; Não iniciado antes.</li>
         </ul>
       </details>
       <details><summary>Como cadastrar e registrar fotos</summary>
         <ul>
           <li>"+ Novo serviço" cria um agrupador (nome, descrição, setor, turno, peso, início e fim). Dentro do serviço aberto, "+ Subitem" cria as etapas.</li>
-          <li>O % real se digita direto na linha e fica gravado para todos.</li>
+          <li>Duração (h), pessoas e % real se digitam direto na linha e ficam gravados para todos.</li>
           <li>"Fotos" abre as evidências da linha: escolha a semana, escreva o que a foto mostra e toque em "Tirar ou escolher foto". No celular abre a câmera. A foto é reduzida antes de subir.</li>
           <li>Apagar serviço só para administrador. Apagar foto: quem enviou ou administrador.</li>
         </ul>
@@ -1112,6 +1125,10 @@ a { color: #1f5fc0; }
     <div class="tc-lin">
       <div><label for="tc-f-inicio">Início</label><input id="tc-f-inicio" name="inicio" type="date"></div>
       <div><label for="tc-f-fim">Fim</label><input id="tc-f-fim" name="fim" type="date"></div>
+    </div>
+    <div class="tc-lin" id="tc-f-previsao">
+      <div><label for="tc-f-horas">Duração prevista (horas)</label><input id="tc-f-horas" name="horas" type="number" min="0" max="100000" step="any" inputmode="decimal"></div>
+      <div><label for="tc-f-pessoas">Pessoas</label><input id="tc-f-pessoas" name="pessoas" type="number" min="0" max="1000" step="1" inputmode="numeric"></div>
     </div>
     <p class="tc-msg" id="tc-f-msg" role="status"></p>
     <div class="tc-bts"><button type="submit" class="prim">Salvar</button><button type="button" id="tc-f-cancelar">Cancelar</button><button type="button" class="perigo" id="tc-f-apagar" hidden>Apagar</button></div>
