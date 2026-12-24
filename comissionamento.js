@@ -177,7 +177,7 @@ dash.calc('marcos', {
     svg.append('g').selectAll('text').data(semanas).join('text')
       .attr('x', (s) => x(s) + 3).attr('y', 12).text((s) => fDM(s.toISOString()));
     const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${T + i * RH})`);
-    g.append('rect').attr('x', 0).attr('width', W).attr('y', 0).attr('height', RH).attr('fill', (r, i) => i % 2 ? 'transparent' : 'rgba(255,255,255,.02)');
+    g.append('rect').attr('x', 0).attr('width', W).attr('y', 0).attr('height', RH).attr('fill', (r, i) => i % 2 ? 'transparent' : 'rgba(20,30,45,.03)');
     const maxc = estreito ? 20 : 46;
     g.append('text').attr('x', 6).attr('y', RH / 2 + 4).attr('class', (r) => r.tipo === 'etapa' ? 'strong' : null)
       .text((r) => (r.risco ? '⚠ ' : '') + (r.titulo.length > maxc ? r.titulo.slice(0, maxc - 1) + '…' : r.titulo));
