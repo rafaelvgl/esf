@@ -105,6 +105,12 @@
   }
 
   // ---------- desenho ----------
+  // Nome do serviço em até 2 linhas, para todas as linhas terem a mesma altura.
+  function celulaFase(botao, nome, nota) {
+    return h('td', { class: 'tc-fase' }, h('div', { class: 'tc-fase-in' }, botao,
+      h('div', { class: 'tc-txt' + (nota ? ' tc-com-nota' : ''), title: nome + (nota ? ' · ' + nota : '') },
+        h('span', { class: 'tc-nome' }, nome), nota ? h('span', { class: 'tc-nota' }, nota) : null)));
+  }
   function desenhar() {
     const sec = $('terceiros');
     if (!sec || sec.hidden) return;
@@ -147,7 +153,7 @@
     if (TP != null) {
       const [st, sc] = status(TP, TR, TA, vis.some((x) => x.tem));
       linhas.push(h('tr', { class: 'tc-tot' },
-        h('td', { class: 'tc-fase' }, estado.filtro === 'Todos' ? 'Todos os serviços' : 'Setor ' + estado.filtro),
+        h('td', { class: 'tc-set' }), celulaFase(null, estado.filtro === 'Todos' ? 'Todos os serviços' : 'Setor ' + estado.filtro),
         h('td'), h('td', { class: 'n' }, comPeso.length ? num(W.toFixed(2)) + '%' : ''), h('td', { class: 'n' }, dm(TA)), h('td', { class: 'n' }, dm(TB)),
         h('td', { class: 'n' }, pct(TP)), h('td', { class: 'n' }, pct(TR)), h('td', {}, h('span', { class: 'tc-st ' + sc }, st)),
         h('td', { class: 'tc-g' }, barra(F, TA, TB, TR, 'tc-total')), h('td')));
@@ -157,10 +163,10 @@
       const [st, sc] = status(x.p, x.r, x.a, x.tem);
       const nf = Object.values(g.fotos || {}).reduce((s, n) => s + (+n || 0), 0);
       linhas.push(h('tr', { class: 'tc-grp' },
-        h('td', { class: 'tc-fase' },
+        h('td', { class: 'tc-set' }, h('span', { class: 'tc-setor', title: x.setor }, x.setor)),
+        celulaFase(
           h('button', { type: 'button', class: 'tc-tg', 'aria-expanded': String(aberto), 'aria-label': (aberto ? 'Fechar' : 'Abrir') + ' o item ' + g.item, onclick: () => { aberto ? estado.abertos.delete(g.id) : estado.abertos.add(g.id); guardarAbertos(); desenhar(); } }, aberto ? '−' : '+'),
-          h('span', {}, g.item + '. ' + (g.titulo || '')), h('span', { class: 'tc-setor' }, x.setor),
-          aberto && g.descricao ? h('span', { class: 'tc-desc' }, g.descricao) : null),
+          g.item + '. ' + (g.titulo || '')),
         h('td', { class: 'nw' }, g.turno || '–'), h('td', { class: 'n' }, x.peso != null ? num(x.peso.toFixed(2)) + '%' : '–'),
         h('td', { class: 'n' }, x.a ? dm(x.a) : '–'), h('td', { class: 'n' }, x.b ? dm(x.b) : '–'),
         h('td', { class: 'n' }, pct(x.p)),
@@ -171,12 +177,14 @@
           h('button', { type: 'button', class: 'tc-mini', onclick: () => abrirForm('grupo', g) }, 'Editar'),
           !x.subs.length ? botaoFotos(g, nf) : null)));
       if (!x.subs.length && estado.fotosAbertas.has(g.id)) linhas.push(linhaFotos(g));
+      if (aberto && g.descricao) linhas.push(h('tr', { class: 'tc-sub tc-lin-desc' }, h('td', { class: 'tc-set' }), h('td', { colspan: '10' }, h('div', { class: 'tc-desc', title: g.descricao }, g.descricao))));
       if (aberto) {
         x.subs.forEach((s) => {
           const [ss, sc2] = status(s.p, s.r, s.a, s.tem);
           const n2 = Object.values(s.l.fotos || {}).reduce((v, n) => v + (+n || 0), 0);
           linhas.push(h('tr', { class: 'tc-sub' },
-            h('td', { class: 'tc-fase' }, s.l.item + ' ' + (s.l.titulo || ''), s.l.nota ? h('span', { class: 'tc-nota' }, s.l.nota) : null),
+            h('td', { class: 'tc-set' }, h('span', { class: 'tc-setor-sub', title: x.setor }, x.setor)),
+            celulaFase(null, s.l.item + ' ' + (s.l.titulo || ''), s.l.nota),
             h('td'), h('td'), h('td', { class: 'n' }, s.a ? dm(s.a) : '–'), h('td', { class: 'n' }, s.b ? dm(s.b) : '–'),
             h('td', { class: 'n' }, pct(s.p)), h('td', { class: 'n' }, campoReal(s.l)),
             h('td', {}, h('span', { class: 'tc-st ' + sc2 }, ss)),
@@ -186,11 +194,11 @@
               botaoFotos(s.l, n2))));
           if (estado.fotosAbertas.has(s.l.id)) linhas.push(linhaFotos(s.l));
         });
-        linhas.push(h('tr', { class: 'tc-sub tc-novo' }, h('td', { colspan: '10' },
+        linhas.push(h('tr', { class: 'tc-sub tc-novo' }, h('td', { class: 'tc-set' }), h('td', { colspan: '10' },
           h('button', { type: 'button', class: 'tc-mini', onclick: () => abrirForm('sub', null, g) }, '+ Subitem em ' + g.item))));
       }
     });
-    if (!vis.length) linhas.push(h('tr', {}, h('td', { colspan: '10', class: 'muted' }, estado.carregado ? 'Nenhum serviço cadastrado ainda.' : 'Carregando…')));
+    if (!vis.length) linhas.push(h('tr', {}, h('td', { colspan: '11', class: 'muted' }, estado.carregado ? 'Nenhum serviço cadastrado ainda.' : 'Carregando…')));
     corpo.replaceChildren(...linhas);
   }
 
@@ -262,7 +270,7 @@
         if (/^data:image\/(jpeg|png|webp);base64,/.test(String(x.img || ''))) im.src = x.img;
         return h('button', { type: 'button', class: 'tc-thumb', onclick: () => verFoto(x, l) }, im, h('span', {}, x.legenda || ''));
       }))));
-    return h('tr', { class: 'tc-fotos' }, h('td', { colspan: '10' },
+    return h('tr', { class: 'tc-fotos' }, h('td', { colspan: '11' },
       h('div', { class: 'tc-fotos-cab' },
         h('strong', {}, 'Evidências de ' + l.item + ' ' + (l.titulo || '')),
         sel, leg,
