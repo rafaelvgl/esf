@@ -1,7 +1,7 @@
 # Painel Entressafra 26/27 – Rondon
 
 Painel estático (HTML + JavaScript) com as abas Visão geral (prazo, custo, segurança e datas marco), Materiais, Cronograma, Custos, Comissionamento e Serviços terceiros.
-O site (GitHub Pages ou Firebase Hosting) só tem o código. Os dados ficam no Firestore e só aparecem para contas Google liberadas.
+O site (GitHub Pages ou Firebase Hosting) só tem o código. Os dados ficam no Firestore e só aparecem para contas Google liberadas, a não ser com o **acesso por link** aberto (veja abaixo).
 
 ## Arquivos do site
 
@@ -35,6 +35,16 @@ Os arquivos de dados vêm num pacote separado e **não vão para o GitHub**. Ele
 | `esf2627_terceiros_fotos` (foto semanal de cada linha) | conta liberada | conta liberada envia; apaga quem enviou ou administrador |
 
 Qualquer outra leitura ou gravação é recusada. O login exige conta Google com e-mail confirmado.
+
+## Acesso por link (temporário)
+
+Em `carregar-dados.html` > **Acesso por link**, o administrador abre o painel para qualquer pessoa com o endereço, só para leitura. Editar continua pedindo conta liberada.
+
+- Quem não entra lê uma **cópia** (`esf2627_publico`, `esf2627_publico_terceiros` e `_fotos`). Os dados completos continuam fechados, então nada além da cópia pode ser lido direto do Firestore.
+- Os campos que saem estão em `publico-campos.json`. Nome e matrícula da alocação viram um número, o motivo de ausência vira só férias, feriado ou ausência, a descrição dos eventos de segurança não sai, e o campo `por` (e-mail) é retirado.
+- **Valores em R$** só entram na cópia se a caixa for marcada. Sem ela, a aba Custos some e as colunas de valor não aparecem.
+- A carga automática (`etl/publico.py`), a página de carga e as edições nos serviços terceiros mantêm a cópia em dia.
+- **Para voltar ao normal:** botão "Fechar e voltar a exigir login". Fecha na hora e apaga a cópia. A lista de contas liberadas não muda.
 
 ## 2. GitHub Pages
 

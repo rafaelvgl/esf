@@ -38,16 +38,17 @@ export async function perfil(email) {
   catch (e) { if (e.code === 'permission-denied') return null; throw e; }
 }
 
-export async function lerDataset(id) {
+// onde: 'dados' (completo, só contas liberadas) ou 'publico' (cópia aberta, ver publico.js)
+export async function lerDataset(id, onde = 'dados') {
   const { fs, db } = await firebase();
-  const meta = await fs.getDoc(fs.doc(db, col('dados'), id));
+  const meta = await fs.getDoc(fs.doc(db, col(onde), id));
   if (!meta.exists()) return [];
   const n = meta.data().partes || 0;
-  const partes = await Promise.all(Array.from({ length: n }, (_, i) => fs.getDoc(fs.doc(db, col('dados'), id, 'partes', String(i)))));
+  const partes = await Promise.all(Array.from({ length: n }, (_, i) => fs.getDoc(fs.doc(db, col(onde), id, 'partes', String(i)))));
   return partes.flatMap((p) => (p.exists() ? p.data().rows || [] : []));
 }
 
-export async function gravarDataset(id, rows, info) {
+export async function gravarDataset(id, rows, info, onde = 'dados') {
   const { fs, db } = await firebase();
   const partes = [];
   let atual = [], tam = 2;
@@ -57,14 +58,25 @@ export async function gravarDataset(id, rows, info) {
     atual.push(r); tam += t;
   }
   if (atual.length || !partes.length) partes.push(atual);
-  const ref = fs.doc(db, col('dados'), id);
+  const ref = fs.doc(db, col(onde), id);
   const antes = await fs.getDoc(ref);
   const nAntes = antes.exists() ? antes.data().partes || 0 : 0;
   // uma parte por vez, para não passar do limite de tamanho de cada gravação
-  for (let i = 0; i < partes.length; i++) await fs.setDoc(fs.doc(db, col('dados'), id, 'partes', String(i)), { rows: partes[i] });
-  for (let i = partes.length; i < nAntes; i++) await fs.deleteDoc(fs.doc(db, col('dados'), id, 'partes', String(i)));
-  await fs.setDoc(ref, { partes: partes.length, linhas: rows.length, arquivo: info.arquivo || '', por: info.por || '', atualizado_em: fs.serverTimestamp() });
+  for (let i = 0; i < partes.length; i++) await fs.setDoc(fs.doc(db, col(onde), id, 'partes', String(i)), { rows: partes[i] });
+  for (let i = partes.length; i < nAntes; i++) await fs.deleteDoc(fs.doc(db, col(onde), id, 'partes', String(i)));
+  const meta = { partes: partes.length, linhas: rows.length, atualizado_em: fs.serverTimestamp() };
+  if (onde === 'dados') Object.assign(meta, { arquivo: info.arquivo || '', por: info.por || '' });
+  await fs.setDoc(ref, meta);
   return partes.length;
+}
+
+export async function apagarDataset(id, onde) {
+  const { fs, db } = await firebase();
+  const ref = fs.doc(db, col(onde), id);
+  const m = await fs.getDoc(ref);
+  if (!m.exists()) return;
+  for (let i = 0; i < (m.data().partes || 0); i++) await fs.deleteDoc(fs.doc(db, col(onde), id, 'partes', String(i)));
+  await fs.deleteDoc(ref);
 }
 
 export async function listarDatasets() {

@@ -81,6 +81,43 @@ service cloud.firestore {
       allow delete: if esfAdmin() || (esfUsuario() && resource.data.por == esfEmail());
     }
 
+    // ---- Acesso por link (cópia aberta, sem login) ----
+    // Fica aberto só enquanto esf2627_publico/_config tiver aberto == true (página Carregar dados).
+    // A cópia não tem nomes, matrículas nem e-mails; os valores em R$ só entram se o administrador marcar.
+    function esfAberto() {
+      return exists(/databases/$(database)/documents/esf2627_publico/_config)
+        && get(/databases/$(database)/documents/esf2627_publico/_config).data.aberto == true;
+    }
+    match /esf2627_publico/{dataset} {
+      allow get: if dataset == '_config' || esfAberto() || esfAdmin();
+      allow list: if esfAdmin();
+      allow write: if esfAdmin();
+      match /partes/{parte} {
+        allow get: if esfAberto() || esfAdmin();
+        allow write: if esfAdmin();
+      }
+    }
+    match /esf2627_orcamento_equipes/{linha} {
+      allow read: if esfAberto();
+    }
+    match /esf2627_comissionamento_status/{etapa} {
+      allow read: if esfAberto();
+    }
+    // Quem edita os serviços terceiros grava também a cópia, sem o campo "por".
+    match /esf2627_publico_terceiros/{linha} {
+      allow read: if esfAberto() || esfUsuario();
+      allow delete: if esfAdmin();
+      allow create, update: if esfUsuario() && linha.matches('[a-z0-9_-]{1,40}')
+        && request.resource.data.keys().hasOnly(['tipo', 'pai', 'item', 'titulo', 'descricao', 'setor', 'turno', 'peso',
+             'inicio', 'fim', 'horas', 'pessoas', 'real', 'ordem', 'nota', 'fotos', 'atualizado_em']);
+    }
+    match /esf2627_publico_terceiros_fotos/{foto} {
+      allow read: if esfAberto() || esfUsuario();
+      allow delete: if esfUsuario();
+      allow create, update: if esfUsuario() && foto.matches('[a-z0-9_-]{1,80}')
+        && request.resource.data.keys().hasOnly(['linha', 'semana', 'legenda', 'img', 'atualizado_em']);
+    }
+
     // Todo o resto fica fechado.
     match /{documento=**} {
       allow read, write: if false;
