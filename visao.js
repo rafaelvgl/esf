@@ -67,15 +67,16 @@ dash.calc('v_seg', {
   dash.draw('v-custo', (el) => {
     const k = um('v_custo'), o = um('o_kpi'), m = um('m_kpi');
     const pct = o && o.linhas ? o.chegou / o.linhas : null;
-    el.replaceChildren(
+    el.replaceChildren(...[
       h('div', { class: 'pl-top' }, h('span', { class: 'pl-ic' }, '$'), h('span', { class: 'pl-nome' }, 'Custo')),
-      h('div', { class: 'pl-big' }, k ? fBRL(k.total) : (carregando('custos') ? '…' : '—'), h('small', {}, ' lançados desde ' + fData(window.INICIO_ESF))),
+      window.painelSemValores ? h('div', { class: 'pl-big' }, pct == null ? '—' : fPct(pct), h('small', {}, ' dos materiais chegaram'))
+        : h('div', { class: 'pl-big' }, k ? fBRL(k.total) : (carregando('custos') ? '…' : '—'), h('small', {}, ' lançados desde ' + fData(window.INICIO_ESF))),
       h('div', { class: 'barra' }, h('i', { style: 'width:' + Math.round((pct || 0) * 100) + '%;background:var(--c-custo)' })),
-      h('div', { class: 'pl-sub muted' }, pct == null ? 'materiais do orçamento: sem dados' : fPct(pct) + ' das linhas de material do orçamento já chegaram'),
-      linha('Orçamento de materiais', o ? fBRL(o.valor) : null),
+      h('div', { class: 'pl-sub muted' }, pct == null ? 'materiais do orçamento: sem dados' : window.painelSemValores ? 'valores em R$ só com login' : fPct(pct) + ' das linhas de material do orçamento já chegaram'),
+      window.painelSemValores ? linha('Linhas no orçamento', o ? fInt(o.linhas) : null) : linha('Orçamento de materiais', o ? fBRL(o.valor) : null),
       linha('Material a caminho', o ? fInt(o.caminho) + ' linhas' : null),
-      linha('Pendente no follow-up', m ? fBRL(m.valor_pendente) + ' a preço médio' : null),
-      linha('Último lançamento', k && k.ultima ? fDataL(k.ultima) : null));
+      window.painelSemValores ? linha('Pendente no follow-up', m ? fInt(m.pendentes) + ' linhas' : null) : linha('Pendente no follow-up', m ? fBRL(m.valor_pendente) + ' a preço médio' : null),
+      window.painelSemValores ? null : linha('Último lançamento', k && k.ultima ? fDataL(k.ultima) : null)].filter(Boolean));
   });
 
   // Pilar Segurança.
@@ -157,13 +158,13 @@ dash.calc('v_seg', {
       h('div', { class: 'fr-big' }, big == null ? '—' : big),
       pct == null ? null : h('div', { class: 'barra fina' }, h('i', { style: 'width:' + Math.round(pct * 100) + '%;background:' + cor })),
       h('div', { class: 'delta' }, sub || ''));
-    el.replaceChildren(
+    el.replaceChildren(...[
       card('materiais', 'Materiais', o ? fPct(o.linhas ? o.chegou / o.linhas : 0) : null,
         o ? fInt(o.chegou) + ' de ' + fInt(o.linhas) + ' linhas chegaram' + (m ? ' · ' + fInt(m.pendentes) + ' pendentes no follow-up' : '') : 'sem orçamento carregado', o && o.linhas ? o.chegou / o.linhas : null, 'var(--c-custo)'),
       card('cronograma', 'Cronograma', c && c.ader_horas != null ? fPct(c.ader_horas) : p ? window.PLAN.hm(p.h_servico * 60) : null,
         c && c.ader_horas != null ? 'aderência de horas · ' + fInt(c.atrasadas) + ' OS atrasadas' : p ? 'de serviço no plano · saldo ' + window.PLAN.hm(p.saldo * 60) : 'sem plano carregado', c && c.ader_horas != null ? Math.min(1, c.ader_horas) : null, 'var(--c-prazo)'),
-      card('custos', 'Custos', k ? fBRL(k.total) : null, k ? fInt(k.lancamentos) + ' lançamentos desde ' + fData(window.INICIO_ESF) : 'sem custos carregados', null),
+      window.painelSemValores ? null : card('custos', 'Custos', k ? fBRL(k.total) : null, k ? fInt(k.lancamentos) + ' lançamentos desde ' + fData(window.INICIO_ESF) : 'sem custos carregados', null),
       card('comissionamento', 'Comissionamento', cm ? cm.concluidas + ' / ' + cm.total : null,
-        cm ? (cm.prox_titulo ? 'próxima: ' + cm.prox_titulo + ' · ' + CM.fDM(cm.prox_data) : 'tudo concluído') : 'sem etapas carregadas', cm ? cm.pct : null, 'var(--color-ok)'));
+        cm ? (cm.prox_titulo ? 'próxima: ' + cm.prox_titulo + ' · ' + CM.fDM(cm.prox_data) : 'tudo concluído') : 'sem etapas carregadas', cm ? cm.pct : null, 'var(--color-ok)')].filter(Boolean));
   });
 })();

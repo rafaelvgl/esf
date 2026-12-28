@@ -34,6 +34,10 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-fami
 .usuario { display: flex; gap: 12px; align-items: center; justify-content: flex-end; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 8px; }
 .usuario a { color: var(--color-fg-muted); }
 .login-msg { color: var(--color-warn) !important; }
+/* Leitura por link, sem login: some o que edita e, se for o caso, o que é valor em R$. */
+body.so-leitura .so-edicao, body.so-leitura #tc-novo, body.so-leitura #tc-importar, body.so-leitura .tc-novo { display: none !important; }
+body.sem-valores .so-valor, body.sem-valores [data-tab="custos"], body.sem-valores #custos,
+body.sem-valores th[data-field="valor"], body.sem-valores th[data-field="valor_est"], body.sem-valores th[data-field="v_total"], body.sem-valores .o-tab td[data-l="Valor"] { display: none !important; }
 body.sem-login .ent-tabs, body.sem-login [data-tab-panel], body.sem-login main section.aba { display: none !important; }
 a { color: #1f5fc0; }
 @media (max-width: 640px) { .ent { padding: 12px 10px 40px; } .ent .card .big { font-size: 22px; } }
@@ -277,6 +281,7 @@ a { color: #1f5fc0; }
         <div class="chips"><span class="chip" data-draw="esf-periodo">—</span><span class="chip chip-forte" data-draw="esf-dia">—</span></div>
       </div>
       <p class="usuario" id="usuario" hidden><span id="usuario-email"></span><a id="link-carga" href="carregar-dados.html" hidden>Carregar dados</a><button type="button" id="btn-sair">Sair</button></p>
+      <p class="usuario" id="visitante" hidden><span id="visitante-txt">Só leitura</span><button type="button" id="btn-entrar-topo">Entrar para editar</button></p>
     </div>
     <div class="barra grossa" aria-hidden="true"><i data-draw="esf-bar"></i></div>
     <p class="aviso-fb" id="painel-aviso" hidden></p>
@@ -357,7 +362,7 @@ a { color: #1f5fc0; }
     </div>
 
     <div class="cards" id="o-cartoes">
-      <div class="card destaque-custo"><div class="lbl">Valor do orçamento</div><div class="big"><span data-draw="o-k-valor" class="dash-skeleton">—</span></div><div class="delta"><span data-draw="o-k-linhas">—</span> linhas compradas</div></div>
+      <div class="card destaque-custo so-valor"><div class="lbl">Valor do orçamento</div><div class="big"><span data-draw="o-k-valor" class="dash-skeleton">—</span></div><div class="delta"><span data-draw="o-k-linhas">—</span> linhas compradas</div></div>
       <div class="card"><div class="lbl">Já chegaram</div><div class="big good"><span data-draw="o-k-chegou" class="dash-skeleton">—</span></div><div class="delta">linhas do orçamento, pelo follow-up</div></div>
       <div class="card"><div class="lbl">A caminho</div><div class="big"><span data-draw="o-k-caminho" class="dash-skeleton">—</span></div><div class="delta">pedido, RC ou sem saldo</div></div>
       <div class="card"><div class="lbl">Sem vínculo</div><div class="big warn"><span data-draw="o-k-sem" class="dash-skeleton">—</span></div><div class="delta"><span data-draw="o-k-canc">—</span> canceladas · <span data-draw="o-k-gen">—</span> com código 999999</div></div>
@@ -378,7 +383,7 @@ a { color: #1f5fc0; }
       <div class="tblhead">
         <div>
           <h2>Materiais e equipes</h2>
-          <p class="sub" style="margin:0"><span data-draw="o-n">—</span>. Digite a equipe na linha e saia do campo para salvar.</p>
+          <p class="sub" style="margin:0"><span data-draw="o-n">—</span>.<span class="so-edicao"> Digite a equipe na linha e saia do campo para salvar.</span></p>
         </div>
         <div class="filters">
           <select class="dash-select" data-draw="o-f-setor" aria-label="Setor" data-source="orcamento"></select>
@@ -423,7 +428,7 @@ a { color: #1f5fc0; }
         <div class="big"><span data-draw="m-t-max" class="dash-skeleton">—</span></div>
         <div class="delta">dias desde a solicitação</div>
       </div>
-      <div class="card" id="m-c-valor" data-embeddable>
+      <div class="card so-valor" id="m-c-valor" data-embeddable>
         <div class="lbl">Valor estimado pendente</div>
         <div class="big"><span data-draw="m-k-valor" data-source="m_kpi" data-field="valor_pendente" data-row="0" class="dash-skeleton">—</span></div>
         <div class="delta">quantidade × preço médio do estoque</div>
@@ -521,8 +526,8 @@ a { color: #1f5fc0; }
       <div class="notas-tit">Notas e fontes</div>
       <details>
         <summary>Resumo da aba em texto</summary>
-        <p class="lead"><b data-draw="o-k-linhas" class="dash-skeleton">—</b> linhas compradas, somando <b data-draw="o-k-valor" class="dash-skeleton">—</b>. Pelo follow-up, <b data-draw="o-k-chegou" class="dash-skeleton">—</b> já chegaram, <b data-draw="o-k-caminho" class="dash-skeleton">—</b> estão a caminho, <b data-draw="o-k-canc" class="dash-skeleton">—</b> aparecem como canceladas e <b data-draw="o-k-sem" class="dash-skeleton">—</b> não têm linha correspondente no follow-up (<span data-draw="o-k-gen">—</span> delas com o código genérico 999999). <b data-draw="o-k-eq" class="dash-skeleton">—</b> linhas já têm equipe.</p>
-        <p class="lead"><b data-draw="m-t-pend" data-source="m_kpi" data-field="pendentes" data-row="0" class="dash-skeleton">—</b> linhas ainda não foram entregues, cerca de <b data-draw="m-t-valor" data-source="m_kpi" data-field="valor_pendente" data-row="0" class="dash-skeleton">—</b> a preço médio. Desde o relatório anterior, <b data-draw="m-t-mud" data-source="m_kpi" data-field="mudaram" data-row="0" class="dash-skeleton">—</b> linhas mudaram de situação, e <b data-draw="m-t-atend" data-source="m_kpi" data-field="viraram_entregue" data-row="0" class="dash-skeleton">—</b> delas foram entregues. A pendência mais antiga tem <b data-draw="m-t-max" data-source="m_kpi" data-field="max_dias" data-row="0" class="dash-skeleton">—</b> dias.</p>
+        <p class="lead"><b data-draw="o-k-linhas" class="dash-skeleton">—</b> linhas compradas<span class="so-valor">, somando <b data-draw="o-k-valor" class="dash-skeleton">—</b></span>. Pelo follow-up, <b data-draw="o-k-chegou" class="dash-skeleton">—</b> já chegaram, <b data-draw="o-k-caminho" class="dash-skeleton">—</b> estão a caminho, <b data-draw="o-k-canc" class="dash-skeleton">—</b> aparecem como canceladas e <b data-draw="o-k-sem" class="dash-skeleton">—</b> não têm linha correspondente no follow-up (<span data-draw="o-k-gen">—</span> delas com o código genérico 999999). <b data-draw="o-k-eq" class="dash-skeleton">—</b> linhas já têm equipe.</p>
+        <p class="lead"><b data-draw="m-t-pend" data-source="m_kpi" data-field="pendentes" data-row="0" class="dash-skeleton">—</b> linhas ainda não foram entregues<span class="so-valor">, cerca de <b data-draw="m-t-valor" data-source="m_kpi" data-field="valor_pendente" data-row="0" class="dash-skeleton">—</b> a preço médio</span>. Desde o relatório anterior, <b data-draw="m-t-mud" data-source="m_kpi" data-field="mudaram" data-row="0" class="dash-skeleton">—</b> linhas mudaram de situação, e <b data-draw="m-t-atend" data-source="m_kpi" data-field="viraram_entregue" data-row="0" class="dash-skeleton">—</b> delas foram entregues. A pendência mais antiga tem <b data-draw="m-t-max" data-source="m_kpi" data-field="max_dias" data-row="0" class="dash-skeleton">—</b> dias.</p>
       </details>
       <details>
         <summary>De onde vêm os dados desta aba</summary>
@@ -1021,7 +1026,7 @@ a { color: #1f5fc0; }
       <p class="sub bad" id="cm-unsaved" hidden>A situação não foi salva. Confira a conexão com a internet e com o Firebase.</p>
       <div class="tw">
         <table class="o-tab cm-tab">
-          <thead><tr><th>Datas</th><th>Etapa ou atividade</th><th>Origem</th><th>Área</th><th>Caldeiras</th><th class="n">Bagaço (t)</th><th>Risco</th><th>Situação</th><th>Marcar</th></tr></thead>
+          <thead><tr><th>Datas</th><th>Etapa ou atividade</th><th>Origem</th><th>Área</th><th>Caldeiras</th><th class="n">Bagaço (t)</th><th>Risco</th><th>Situação</th><th class="so-edicao">Marcar</th></tr></thead>
           <tbody data-draw="cm-tb"></tbody>
         </table>
       </div>
@@ -1145,7 +1150,8 @@ window.LOC = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], curr
 window.fInt = LOC.format(',d');
 window.fNum = LOC.format(',.2~f');
 window.fH = LOC.format(',.0f');
-window.fBRL = (v) => LOC.format('$,.0f')(v);
+window.fBRL = (v) => window.painelSemValores ? '—' : LOC.format('$,.0f')(v);
+window.maisBRL = (v, sep = ' · ') => window.painelSemValores ? '' : sep + fBRL(v); // valor no meio de uma frase
 window.fPct = (v) => (v == null || !isFinite(v)) ? '—' : LOC.format('.0%')(v);
 window.fData = (s) => s ? String(s).slice(8, 10) + '/' + String(s).slice(5, 7) + '/' + String(s).slice(2, 4) : '';
 window.fDataL = (s) => s ? String(s).slice(8, 10) + '/' + String(s).slice(5, 7) + '/' + String(s).slice(0, 4) : '';
@@ -1161,6 +1167,7 @@ window.ENT = {
     return Array.isArray(d.data) ? d.data : [];
   },
   render(tbody, rows, cols, keyOf, emptyMsg) {
+    if (window.painelSemValores) cols = cols.filter((c) => c.f !== fBRL);
     const trs = rows.map((r) => {
       const tr = document.createElement('tr');
       tr.dataset.key = encodeURIComponent(keyOf(r));
@@ -1225,6 +1232,7 @@ window.ENT = {
   function abrir(id, link) {
     const panels = Array.from(document.querySelectorAll('.ent [data-tab-panel]'));
     if (!panels.some((p) => p.id === id)) return false;
+    if (id === 'custos' && window.painelSemValores) id = 'visao';
     panels.forEach((p) => { p.hidden = p.id !== id; });
     document.querySelectorAll('.ent-tabs [data-tab]').forEach((b) => {
       const on = b.getAttribute('data-tab') === id;

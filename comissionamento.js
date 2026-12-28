@@ -225,7 +225,7 @@ dash.calc('marcos', {
         h('td', { class: 'n', 'data-l': 'Bagaço (t)' }, r.bagaco_t ? fH(r.bagaco_t) : ''),
         h('td', { 'data-l': 'Risco' }, r.risco ? h('span', { class: 'tag tag-risco' }, 'risco') : ''),
         h('td', { 'data-l': 'Situação' }, h('span', { class: 'sit' }, h('i', { class: 'sw', style: 'background:' + CM.COR[r.situacao] }), r.situacao)),
-        h('td', { 'data-l': 'Marcar' }, sel));
+        h('td', { class: 'so-edicao', 'data-l': 'Marcar' }, sel));
     });
     if (!trs.length) trs.push(h('tr', {}, h('td', { colspan: 9, class: 'muted' }, 'Nenhum item com estes filtros.')));
     tb.replaceChildren(...trs);

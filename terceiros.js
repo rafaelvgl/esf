@@ -1,6 +1,6 @@
 // Aba Serviços terceiros em RDN: cronograma dos serviços com Gantt semanal, grupos que abrem,
 // filtro por setor, cadastro de serviços e subitens, horas, pessoas e HH previstos, % real e foto semanal de cada subitem.
-// Dados (Firestore, só para contas liberadas):
+// Dados (Firestore, só para contas liberadas; sem login, a cópia aberta sem o campo "por"):
 //   terceiros       uma linha por serviço (tipo "grupo") ou subitem (tipo "sub", com pai)
 //   terceiros_fotos uma foto por documento (JPEG reduzido), ligada à linha e à semana
 (function () {
@@ -182,7 +182,7 @@
         h('td', {}, h('span', { class: 'tc-st ' + sc }, st)),
         h('td', { class: 'tc-g' }, barra(F, x.a, x.b, x.r)),
         h('td', { class: 'tc-acoes' },
-          h('button', { type: 'button', class: 'tc-mini', onclick: () => abrirForm('grupo', g) }, 'Editar'),
+          h('button', { type: 'button', class: 'tc-mini so-edicao', onclick: () => abrirForm('grupo', g) }, 'Editar'),
           !x.subs.length ? botaoFotos(g, nf) : null)));
       if (!x.subs.length && estado.fotosAbertas.has(g.id)) linhas.push(linhaFotos(g));
       if (aberto && g.descricao) linhas.push(h('tr', { class: 'tc-sub tc-lin-desc' }, h('td', { class: 'tc-set' }), h('td', { colspan: '13' }, h('div', { class: 'tc-desc', title: g.descricao }, g.descricao))));
@@ -199,7 +199,7 @@
             h('td', {}, h('span', { class: 'tc-st ' + sc2 }, ss)),
             h('td', { class: 'tc-g' }, barra(F, s.a, s.b, s.r)),
             h('td', { class: 'tc-acoes' },
-              h('button', { type: 'button', class: 'tc-mini', onclick: () => abrirForm('sub', s.l, g) }, 'Editar'),
+              h('button', { type: 'button', class: 'tc-mini so-edicao', onclick: () => abrirForm('sub', s.l, g) }, 'Editar'),
               botaoFotos(s.l, n2))));
           if (estado.fotosAbertas.has(s.l.id)) linhas.push(linhaFotos(s.l));
         });
@@ -213,6 +213,7 @@
 
   function campoReal(l) {
     const v = real(l);
+    if (window.painelSoLeitura) return pct(v);
     return h('input', {
       class: 'tc-real', type: 'number', min: '0', max: '100', step: '5', inputmode: 'numeric', value: v == null ? '' : String(v), placeholder: '0',
       'aria-label': '% real do item ' + l.item,
@@ -232,6 +233,7 @@
   }
   function campoPrev(l, campo) {
     const v = val(l[campo]);
+    if (window.painelSoLeitura) return v == null ? '–' : num(v);
     return h('input', {
       class: 'tc-real tc-prev', type: 'number', min: '0', max: campo === 'horas' ? '100000' : '1000', step: campo === 'horas' ? 'any' : '1', inputmode: campo === 'horas' ? 'decimal' : 'numeric', value: v == null ? '' : String(v), placeholder: '–',
       'aria-label': (campo === 'horas' ? 'Duração em horas do item ' : 'Pessoas no item ') + l.item,
@@ -299,11 +301,11 @@
     return h('tr', { class: 'tc-fotos' }, h('td', { colspan: '14' },
       h('div', { class: 'tc-fotos-cab' },
         h('strong', {}, 'Evidências de ' + l.item + ' ' + (l.titulo || '')),
-        sel, leg,
-        h('label', { class: 'tc-mini tc-btn-foto', for: 'tc-arq-' + l.id }, 'Tirar ou escolher foto'), arq, msg),
+        ...(window.painelSoLeitura ? [] : [sel, leg,
+          h('label', { class: 'tc-mini tc-btn-foto', for: 'tc-arq-' + l.id }, 'Tirar ou escolher foto'), arq, msg])),
       f.status === 'loading' ? h('p', { class: 'muted' }, 'Carregando fotos…') :
         f.status === 'error' ? h('p', { class: 'bad' }, 'Não foi possível ler as fotos (' + f.erro + ').') :
-          blocos.length ? blocos : h('p', { class: 'muted' }, 'Nenhuma foto ainda. Tire uma foto do campo por semana para registrar o avanço.')));
+          blocos.length ? blocos : h('p', { class: 'muted' }, window.painelSoLeitura ? 'Nenhuma foto ainda.' : 'Nenhuma foto ainda. Tire uma foto do campo por semana para registrar o avanço.')));
   }
   function verFoto(x, l) {
     const d = $('tc-foto');

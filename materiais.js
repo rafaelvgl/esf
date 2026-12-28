@@ -161,7 +161,7 @@ dash.calc('m_cc', {
 
   dash.draw('m-n-lista', (el) => {
     const l = lista();
-    el.textContent = l ? fInt(l.length) + ' linhas · ' + fBRL(d3.sum(l, (r) => +r.valor_est)) : '—';
+    el.textContent = l ? fInt(l.length) + ' linhas' + maisBRL(d3.sum(l, (r) => +r.valor_est)) : '—';
   });
 
   dash.draw('m-tb-lista', (tb) => {
@@ -173,7 +173,7 @@ dash.calc('m_cc', {
     render(tb, lista(), cols, (r) => r.linha, 'Nenhuma linha com estes filtros.');
   });
 
-  const linhasTip = (titulo, r) => [titulo, ...SERIES.filter(([k]) => r[k]).map(([k, , lb]) => `${lb}: ${fInt(r[k])}`), `Total: ${fInt(r.total)} linhas · ${fBRL(r.valor)}`];
+  const linhasTip = (titulo, r) => [titulo, ...SERIES.filter(([k]) => r[k]).map(([k, , lb]) => `${lb}: ${fInt(r[k])}`), `Total: ${fInt(r.total)} linhas${maisBRL(r.valor)}`];
 
   dash.draw('m-ch-solic', (el) => {
     const d = dash.data('m_solic');

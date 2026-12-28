@@ -9,7 +9,7 @@ do GitHub). O script nunca imprime a chave.
     python -m etl.carregar_firestore dados --simular  # não conecta; só mostra o que gravaria
 """
 import argparse, json, os, sys
-from etl import comparar
+from etl import comparar, publico
 
 PREFIXO = 'esf2627'
 LIMITE_PARTE = 450000
@@ -84,6 +84,7 @@ def main(argv=None):
             ref.delete()
         print('TESTE OK: leitura igual à gravação; coleção de teste apagada' if ok else 'TESTE FALHOU')
         return 0 if ok else 1
+    publico.atualizar(db, fsmod, PREFIXO, montado, partes_de)
     return 0
 
 

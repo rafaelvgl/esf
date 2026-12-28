@@ -6,6 +6,7 @@ que ficam na pasta painel/ do repositório privado de dados. Cada arquivo tem o 
     python -m etl.carregar_json ../dados --simular  # não conecta; só mostra o que gravaria
 """
 import argparse, json, pathlib, sys
+from etl import publico
 from etl.carregar_firestore import PREFIXO, conectar, gravar, partes_de
 
 ACEITOS = {'comissionamento', 'seguranca'}
@@ -43,6 +44,7 @@ def main(argv=None):
     for ds, (rows, info) in montado.items():
         n = gravar(db, fsmod, f'{PREFIXO}_dados', ds, rows, info)
         print(f'gravado {PREFIXO}_dados/{ds} em {n} parte(s)')
+    publico.atualizar(db, fsmod, PREFIXO, montado, partes_de)
     return 0
 
 

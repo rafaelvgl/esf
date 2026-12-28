@@ -52,9 +52,17 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
       <table><thead><tr><th>Dado</th><th class="n">Linhas</th><th>Arquivo</th><th>Atualizado em</th><th>Por</th></tr></thead><tbody id="carregados"></tbody></table>
     </div>
 
+    <h2>Acesso por link</h2>
+    <div class="card">
+      <p id="link-sit" class="muted">Verificando…</p>
+      <p class="muted">Com o acesso aberto, qualquer pessoa com o endereço do painel vê os dados sem entrar. Editar continua exigindo conta liberada. A cópia aberta não leva nomes nem matrículas da alocação, nem o e-mail de quem lançou.</p>
+      <p><label><input type="checkbox" id="link-valores"> incluir os valores em R$ (orçamento, compras e custos)</label></p>
+      <p class="linha"><button class="prim" id="btn-abrir-link">Abrir para qualquer pessoa com o link</button><button id="btn-fechar-link" hidden>Fechar e voltar a exigir login</button><span id="link-msg" class="muted" role="status"></span></p>
+    </div>
+
     <h2>Contas liberadas</h2>
     <div class="card">
-      <p class="muted">Só as contas desta lista abrem o painel. Administradores também carregam dados e liberam contas.</p>
+      <p class="muted">Só as contas desta lista editam o painel e veem os dados completos. Administradores também carregam dados e liberam contas.</p>
       <p class="linha"><input type="email" id="novo-email" placeholder="email@gmail.com" size="30"><label><input type="checkbox" id="novo-admin"> administrador</label><button id="btn-liberar">Liberar conta</button></p>
       <table><thead><tr><th>E-mail</th><th>Tipo</th><th></th></tr></thead><tbody id="usuarios"></tbody></table>
     </div>
@@ -62,6 +70,7 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 </main>
 <script type="module">
 import * as F from './fb-comum.js';
+import * as P from './publico.js';
 
 const NOMES = {
   materiais: 'Follow-up de materiais', orcamento: 'Orçamento de materiais', os: 'Ordens de serviço',
@@ -115,13 +124,35 @@ $('btn-enviar').addEventListener('click', async () => {
     try {
       const partes = await F.gravarDataset(x.id, x.rows, { arquivo: x.arquivo, por: usuarioAtual.email });
       x.sit = `Enviado (${partes} parte${partes > 1 ? 's' : ''})`; x.cls = 'ok';
+      const cfg = await P.config();
+      if (cfg && cfg.aberto) { await P.copiar([x.id], cfg.valores); x.sit += ' e copiado para o acesso por link'; }
     } catch (e) { console.error(e); x.sit = 'Falhou: ' + (e.code || e.message); x.cls = 'bad'; }
     desenharFila();
   }
   carregarListas();
 });
 
+async function mostrarLink() {
+  const c = await P.config(), aberto = !!(c && c.aberto);
+  const desde = aberto && c.desde && c.desde.toDate ? ' desde ' + c.desde.toDate().toLocaleString('pt-BR') : '';
+  $('link-sit').textContent = aberto ? 'ABERTO' + desde + (c.valores ? ', com os valores em R$.' : ', sem os valores em R$.') : 'Fechado: só contas liberadas veem os dados.';
+  $('link-sit').className = aberto ? 'warn' : 'ok';
+  if (aberto) $('link-valores').checked = !!c.valores;
+  $('btn-abrir-link').textContent = aberto ? 'Atualizar a cópia aberta' : 'Abrir para qualquer pessoa com o link';
+  $('btn-fechar-link').hidden = !aberto;
+}
+async function mudarLink(fazer, fim) {
+  $('btn-abrir-link').disabled = $('btn-fechar-link').disabled = true;
+  try { await fazer((t) => { $('link-msg').textContent = t; }); $('link-msg').textContent = fim; }
+  catch (e) { console.error(e); $('link-msg').textContent = 'Não consegui: ' + (e.code || e.message) + (e.code === 'permission-denied' ? '. As regras novas do Firestore ainda não foram publicadas.' : ''); }
+  $('btn-abrir-link').disabled = $('btn-fechar-link').disabled = false;
+  mostrarLink();
+}
+$('btn-abrir-link').addEventListener('click', () => mudarLink((diz) => P.abrir($('link-valores').checked, diz), 'Pronto. O link abre sem login.'));
+$('btn-fechar-link').addEventListener('click', () => mudarLink((diz) => P.fechar(diz), 'Pronto. O painel voltou a exigir login.'));
+
 async function carregarListas() {
+  mostrarLink();
   try {
     const ds = await F.listarDatasets();
     const porId = Object.fromEntries(ds.map((d) => [d.id, d]));
