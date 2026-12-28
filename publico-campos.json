@@ -1,5 +1,5 @@
 {
-  "_leia": "Campos que vão para a cópia aberta do painel (esf2627_publico), lida sem login. O que não está nesta lista não sai do Firestore fechado. 'valores' só entra quando a cópia é aberta com valores em R$. 'pessoas' troca nome e matrícula por um número. O nome das equipes, que traz o líder, fica aberto a pedido do Rafael (28/12).",
+  "_leia": "Campos que vão para a cópia aberta do painel (esf2627_publico), lida sem login. O que não está nesta lista não sai do Firestore fechado. 'valores' só entra quando a cópia é aberta com valores em R$. 'pessoas' troca nome e matrícula por um número. O nome das equipes, que traz o líder, também sai.",
   "materiais": { "campos": ["linha", "solicitacao", "data", "item", "descricao", "solicitante", "cc", "situacao", "grupo", "situacao_ant", "grupo_ant", "mudanca", "qtde", "requisicao", "saldo_atual", "dias", "rel_atual", "rel_anterior"], "valores": ["valor_est"] },
   "orcamento": { "campos": ["id", "setor", "area", "tipo", "cc", "cc_nome", "equipamento", "servico", "cod", "material", "un", "qtde"], "valores": ["v_total"] },
   "os": { "campos": ["os", "descricao", "equipamento", "setor", "equipe", "tipo", "status", "inicio_prev", "fim_prev", "horas_prev", "data_conclusao"] },
