@@ -7,7 +7,7 @@ import * as P from './publico.js';
 
 const $ = (s) => Array.from(document.querySelectorAll(s));
 function aviso(t) { $('#painel-aviso').forEach((p) => { p.textContent = t || ''; p.hidden = !t; }); }
-function modoLogin(on) { document.body.classList.toggle('sem-login', on); $('#login').forEach((e) => { e.hidden = !on; }); }
+function modoLogin(on) { document.body.classList.toggle('sem-login', on); $('#login').forEach((e) => { e.hidden = !on; }); $('#abrindo').forEach((e) => { e.hidden = true; }); }
 
 function storeLocal() {
   const chave = (c) => F.PREFIXO + ':' + c;
@@ -75,7 +75,8 @@ $('#btn-sair').forEach((b) => b.addEventListener('click', async () => { await F.
     liberarPainel(storeLocal());
     return;
   }
-  modoLogin(true);
+  // Até saber se há login ou acesso por link, fica só "Abrindo o painel…". Se demorar demais, oferece o login.
+  setTimeout(() => { if ($('#abrindo').some((e) => !e.hidden)) modoLogin(true); }, 20000);
   let liberado = false;
   function abrirVisitante(cfg, u) {
     window.painelSoLeitura = true;
@@ -112,6 +113,7 @@ $('#btn-sair').forEach((b) => b.addEventListener('click', async () => { await F.
     });
   } catch (e) {
     console.error(e);
+    modoLogin(true);
     $('#login-msg').forEach((m) => { m.textContent = 'Não foi possível conectar ao Firebase.'; m.hidden = false; });
   }
 })();
