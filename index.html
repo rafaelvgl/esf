@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Entressafra 26/27 – Rondon</title>
+<!-- Gerado por publicar/montar.py a partir do painel. Não editar à mão: a próxima publicação substitui. -->
 <style>
 :root {
   color-scheme: light;
@@ -35,18 +36,17 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-fami
 .usuario a { color: var(--color-fg-muted); }
 .login-msg { color: var(--color-warn) !important; }
 /* Leitura por link, sem login: some o que edita e, se for o caso, o que é valor em R$. */
-body.so-leitura .so-edicao, body.so-leitura #tc-novo, body.so-leitura #tc-importar, body.so-leitura .tc-novo { display: none !important; }
+
 body.sem-valores .so-valor, body.sem-valores [data-tab="custos"], body.sem-valores #custos,
 body.sem-valores th[data-field="valor"], body.sem-valores th[data-field="valor_est"], body.sem-valores th[data-field="v_total"], body.sem-valores .o-tab td[data-l="Valor"] { display: none !important; }
 body.sem-login .ent-tabs, body.sem-login [data-tab-panel], body.sem-login main section.aba { display: none !important; }
 a { color: #1f5fc0; }
 @media (max-width: 640px) { .ent { padding: 12px 10px 40px; } .ent .card .big { font-size: 22px; } }
+.barra-site { max-width: 1400px; margin: 0 auto; padding: 12px 16px 0; }
+.barra-site + .ent { padding-top: 8px; }
+body.sem-login .ent { display: none; }
+.dash-skeleton { opacity: .5; }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="firebase-config.js"></script>
-<script src="dash-lite.js"></script>
-</head>
-<body class="sem-login">
 <style>
 .ent { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
 .ent h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
@@ -74,9 +74,6 @@ a { color: #1f5fc0; }
 .ent th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); position: sticky; top: 0; background: var(--color-panel); white-space: nowrap; z-index: 1; }
 .ent td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
 .ent th.n, .ent td.n { text-align: right; white-space: nowrap; }
-.ent table.o-tab tr.o-grp td { background: var(--color-bg); border-top: 2px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
-.ent table.o-tab tr.o-grp strong { color: var(--color-fg); }
-.ent table.o-tab tr.o-item td:first-child { padding-left: var(--cds-pad-lg); }
 .ent td.nw { white-space: nowrap; }
 .ent .tblhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-sm); }
 .ent .filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
@@ -97,281 +94,218 @@ a { color: #1f5fc0; }
 .ent input.dash-select { min-width: 220px; }
 .ent input.o-eq { font: inherit; width: 7.5em; padding: 2px 6px; border: 1px solid var(--color-border-line); border-radius: 4px; background: var(--color-bg, transparent); color: var(--color-fg); text-transform: uppercase; }
 .ent input.o-eq.erro { border-color: var(--color-bad); }
+.ent { --c-prazo: #4a83e0; --c-seg-risco: #d56d1b; --pan2: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+.ent .lead + .cards, .ent .cards + .panel { margin-top: 0; }
+.ent .barra { height: 6px; border-radius: 999px; background: var(--pan2); overflow: hidden; margin-top: var(--cds-gap-sm); }
+.ent .barra i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--c-prazo); }
+.ent .card .txt { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); line-height: 1.35; margin-top: var(--cds-gap-xs); min-height: 2.7em; }
+.ent .card { display: flex; flex-direction: column; }
+.ent .ir { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: none; border: 0; border-top: 1px solid var(--color-border-line); margin-top: auto; padding: var(--cds-pad-sm) 0 0; text-align: left; cursor: pointer; }
+.ent .card .delta:last-of-type { margin-bottom: var(--cds-gap-sm); }
+.ent .ir:hover { text-decoration: underline; }
+#v-cartoes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+.ent .chart-marcos { min-height: 0; margin: var(--cds-gap-sm) 0; }
+.ent:not(.edita) .so-edicao { display: none !important; }
+.ent input.o-eq:disabled { border-color: transparent; background: none; opacity: 1; }
+
+.ent table.o-tab tr.o-grp td { background: var(--pan2); border-top: 2px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+.ent table.o-tab tr.o-item td:first-child { padding-left: var(--cds-pad-lg); }
+.ent .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; }
+.ent .tag-marco { background: color-mix(in srgb, var(--c-prazo) 18%, transparent); }
+.ent .tag-risco { background: color-mix(in srgb, var(--c-seg-risco) 20%, transparent); }
+.ent select.cm-sit { font: inherit; color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 6px; padding: 3px 6px; }
+.ent .tc-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: 8px; overflow: hidden; }
+.ent .tc-seg button { font: inherit; font-size: var(--cds-font-size-caption); min-height: 34px; padding: 0 14px; border: 0; background: none; color: var(--color-fg-muted); cursor: pointer; }
+.ent .tc-seg button + button { border-left: 1px solid var(--color-border-line); }
+.ent .tc-seg button[aria-pressed="true"] { background: var(--pan2); color: var(--color-fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--c-prazo); }
+.ent .tc-mini { font: inherit; font-size: var(--cds-font-size-caption); cursor: pointer; background: none; border: 1px solid var(--color-border-line); border-radius: 6px; color: var(--color-fg); padding: 5px 10px; white-space: nowrap; display: inline-block; }
+.ent .tc-mini:hover { border-color: var(--c-prazo); }
+.ent .tc-mini.prim { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+.ent .tc-mini.perigo { color: var(--color-bad); }
+.ent button:focus-visible, .ent input:focus-visible, .ent select:focus-visible, .ent textarea:focus-visible, .ent .tc-arq:focus-visible + label { outline: 2px solid var(--c-prazo); outline-offset: 2px; }
+.ent .tblhead > *, .ent .filters { min-width: 0; max-width: 100%; }
+.ent .dash-select { max-width: 100%; }
+.ent .tc-tw { overflow-x: auto; }
+.ent table.tc-tab { min-width: 1120px; }
+.ent table.tc-tab th { position: static; }
+.ent table.tc-tab td { vertical-align: middle; }
+.ent table.tc-tab tr.tc-tot td, .ent table.tc-tab tr.tc-grp td, .ent table.tc-tab tr.tc-sub[data-key] td { height: 46px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
+.ent table.tc-tab th.tc-g, .ent table.tc-tab td.tc-g { width: 32%; padding-left: 0; padding-right: 0; }
+.ent table.tc-tab th.tc-g { vertical-align: bottom; }
+.ent .tc-fase { min-width: 235px; }
+.ent .tc-fase-in { display: flex; align-items: center; gap: 8px; }
+.ent .tc-txt { min-width: 0; line-height: 1.3; }
+.ent .tc-nome { display: block; }
+.ent .tc-nota { display: block; color: var(--color-warn); }
+.ent tr.tc-tot td { background: var(--pan2); font-weight: 600; }
+.ent tr.tc-grp td { font-weight: 600; }
+.ent tr.tc-sub td.tc-fase, .ent tr.tc-sub td.tc-desc { padding-left: 44px; }
+.ent td.tc-desc { color: var(--color-fg-muted); }
+.ent .tc-tg { width: 28px; height: 28px; flex: none; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--pan2); color: var(--color-fg); font: 700 16px/1 var(--font-anthropic-sans); cursor: pointer; }
+.ent .tc-st { display: inline-block; min-width: 92px; text-align: center; padding: 3px 6px; border-radius: 6px; font-weight: 600; white-space: nowrap; background: var(--pan2); color: var(--color-fg-muted); }
+.ent .tc-s-ok { background: color-mix(in srgb, var(--color-ok) 15%, transparent); color: var(--color-ok); }
+.ent .tc-s-late { background: color-mix(in srgb, var(--color-bad) 14%, transparent); color: var(--color-bad); }
+.ent .tc-s-run { background: color-mix(in srgb, var(--color-warn) 15%, transparent); color: var(--color-warn); }
+.ent input.tc-in { font: inherit; width: 44px; text-align: right; padding: 4px 6px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); }
+.ent input.tc-in.erro { border-color: var(--color-bad); }
+.ent .tc-acoes { white-space: nowrap; }
+.ent .tc-acoes .tc-mini + .tc-mini { margin-left: 6px; }
+.ent .tc-track { position: relative; min-width: 300px; height: 30px; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100% / var(--sem) - 1px), var(--cds-chart-grid) calc(100% / var(--sem) - 1px), var(--cds-chart-grid) calc(100% / var(--sem))); }
+.ent .tc-pb { position: absolute; top: 8px; height: 14px; border-radius: 3px; background: color-mix(in srgb, var(--c-prazo) 42%, transparent); }
+.ent .tc-rb { position: absolute; top: 11px; height: 8px; border-radius: 2px; background: var(--color-ok); }
+.ent .tc-total .tc-pb { background: color-mix(in srgb, var(--c-prazo) 75%, transparent); }
+.ent .tc-hj { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bad); pointer-events: none; }
+.ent .tc-tbd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--color-fg-muted); }
+.ent .tc-meses { display: flex; border-bottom: 1px solid var(--color-border-line); }
+.ent .tc-meses div, .ent .tc-sems div { font-weight: 500; text-align: center; overflow: hidden; border-left: 1px solid var(--color-border-line); }
+.ent .tc-sems { display: grid; grid-template-columns: repeat(var(--sem), minmax(0, 1fr)); }
+.ent .tc-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--cds-gap-md); align-items: end; }
+.ent .tc-form > .larga { grid-column: 1 / -1; }
+.ent .tc-form label, .ent .rot { display: block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: 4px; }
+.ent .tc-form input, .ent .tc-form textarea, .ent .tc-form select, .ent input.tc-leg { font: inherit; font-size: var(--cds-font-size-body); width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--color-border-line); border-radius: 8px; background-color: var(--color-bg); color: var(--color-fg); }
+.ent input.tc-leg { width: auto; flex: 1 1 220px; }
+.ent .tc-form textarea { min-height: 76px; resize: vertical; }
+.ent [hidden] { display: none !important; }
+.ent .tc-arq { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.ent .tc-sem { margin-top: var(--cds-gap-md); }
+.ent .tc-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ent .tc-thumb { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); background: none; border: 1px solid var(--color-border-line); border-radius: 8px; padding: 4px; width: 150px; cursor: pointer; text-align: left; }
+.ent .tc-thumb img { display: block; width: 100%; height: 100px; object-fit: cover; border-radius: 5px; margin-bottom: 4px; }
+.ent .tc-grande { display: block; max-width: 100%; max-height: 640px; margin: var(--cds-gap-md) 0 var(--cds-gap-sm); border-radius: 8px; }
 @media (max-width: 640px) {
+  .ent table.o-tab tr.o-grp td { display: block; } .ent table.o-tab tr.o-grp td::before { content: none; } .ent table.o-tab tr.o-grp td > div { display: block; }
+  .ent table.o-tab tr.o-item td:first-child { padding-left: 0; } .ent table.cm-tab td > div { display: block; }
   .ent table.o-tab thead { display: none; }
   .ent table.o-tab tr { display: block; padding: var(--cds-pad-sm) 0; border-bottom: 1px solid var(--color-border-line); }
   .ent table.o-tab td { display: flex; gap: var(--cds-gap-sm); border: 0; padding: 2px 0; text-align: left; }
   .ent table.o-tab td::before { content: attr(data-l); flex: 0 0 7.5em; color: var(--color-fg-muted); }
   .ent table.o-tab td > div { display: none; }
-  .ent table.o-tab tr.o-grp td { display: block; }
-  .ent table.o-tab tr.o-grp td::before { content: none; }
-  .ent table.o-tab tr.o-grp td > div { display: block; }
-  .ent table.o-tab tr.o-item td:first-child { padding-left: 0; }
   .ent #o-lista .tw { max-height: none; }
+  .ent table.o-tab tr.o-grp td { display: block; padding: 4px 0; } .ent table.o-tab tr.o-grp td::before { content: none; } .ent table.o-tab tr.o-grp td > div, .ent table.cm-tab td > div { display: block; }
 }
 .ent details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .ent details summary { cursor: pointer; color: var(--color-fg); }
 .ent details li { margin: var(--cds-gap-xs) 0; }
 .ent code { font-size: var(--cds-font-size-caption); }
 @media print { .ent-tabs { display: none; } .ent section.aba + section.aba { break-before: page; } .ent .tw { max-height: none; } }
-
-/* ---------- visual de gestão de projetos ---------- */
-.ent { gap: 22px; }
-.ent h1 { font-family: var(--font-anthropic-sans); font-weight: 700; font-size: 30px; letter-spacing: -.01em; }
-.ent h2 { font-size: 16px; letter-spacing: .005em; }
-.ent .hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.ent .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; color: var(--c-prazo); font-weight: 600; margin-bottom: 4px; }
-.ent .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.ent .chip { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg-muted); }
-.ent .chip-forte { color: var(--color-fg); border-color: rgba(91,156,246,.45); background: rgba(91,156,246,.12); font-weight: 600; }
-.ent .usuario { margin: 0; }
-.ent .barra { height: 6px; border-radius: 999px; background: var(--color-panel-2); overflow: hidden; margin: 10px 0 6px; }
-.ent .barra i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--c-prazo); transition: width .4s; }
-.ent .barra.grossa { height: 4px; margin: 14px 0 0; }
-.ent .barra.fina { height: 4px; margin: 8px 0 4px; }
-.ent-tabs { gap: 4px; border-bottom: 0; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 10px; padding: 4px; margin-top: 14px; width: fit-content; max-width: 100%; }
-.ent-tabs button { border: 0; border-radius: 7px; margin: 0; padding: 7px 14px; font-size: 14px; }
-.ent-tabs button.on { background: var(--color-panel-2); border: 0; box-shadow: inset 0 0 0 1px var(--color-border-line); }
-.ent .aba { gap: 22px; }
-.ent .aba-cab h2 { font-size: 20px; margin: 0; }
-.ent .fonte { margin: 4px 0 0; font-size: 12.5px; color: var(--color-fg-muted); }
-.ent .titulo-sec { margin: 0 0 10px; }
-.ent .card, .ent .panel, .ent .pilar { border-radius: 12px; }
-.ent .panel { padding: 18px; }
-.ent .card { position: relative; overflow: hidden; }
-.ent .card .big { font-family: var(--font-anthropic-sans); font-weight: 650; font-size: 26px; letter-spacing: -.01em; }
-.ent .card .big small { font-size: 15px; color: var(--color-fg-muted); font-weight: 500; }
-.ent .card .big.big-txt { font-size: 16px; white-space: normal; line-height: 1.3; min-height: 2.6em; }
-.ent .card.destaque-prazo { box-shadow: inset 3px 0 0 var(--c-prazo); }
-.ent .card.destaque-custo { box-shadow: inset 3px 0 0 var(--c-custo); }
-.ent .card.destaque-seg { box-shadow: inset 3px 0 0 var(--c-seg-risco); }
-.ent .card.destaque-ok { box-shadow: inset 3px 0 0 var(--color-ok); }
-.ent .pilares { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-.ent .pilar { background: var(--color-panel); border: 1px solid var(--color-border-line); padding: 18px; min-width: 0; border-top: 3px solid var(--pc); }
-.ent .pl-prazo { --pc: var(--c-prazo); } .ent .pl-custo { --pc: var(--c-custo); } .ent .pl-seg { --pc: var(--c-seg); }
-.ent .pl-top { display: flex; align-items: center; gap: 8px; }
-.ent .pl-ic { width: 26px; height: 26px; border-radius: 8px; display: inline-grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); }
-.ent .pl-nome { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; color: var(--color-fg-muted); }
-.ent .pl-big { font-size: 34px; font-weight: 700; letter-spacing: -.02em; margin-top: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ent .pl-big small { font-size: 14px; font-weight: 500; color: var(--color-fg-muted); letter-spacing: 0; }
-.ent .pl-sub { font-size: 12.5px; margin-bottom: 10px; }
-.ent .pl-l { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--color-border-line); font-size: 13px; }
-.ent .pl-l b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
-.ent .frentes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-.ent .frente { font: inherit; color: inherit; text-align: left; cursor: pointer; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 14px 16px; min-width: 0; transition: border-color .15s, background .15s; }
-.ent .frente:hover { border-color: var(--c-prazo); background: var(--color-panel-2); }
-.ent .frente .lbl { display: flex; justify-content: space-between; color: var(--color-fg-muted); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
-.ent .frente .fr-big { font-size: 24px; font-weight: 650; margin-top: 6px; font-variant-numeric: tabular-nums; }
-.ent .frente .delta { font-size: 12.5px; color: var(--color-fg-muted); margin-top: 4px; }
-.ent .link-aba { font: inherit; font-size: 13px; cursor: pointer; background: none; border: 1px solid var(--color-border-line); border-radius: 8px; color: var(--color-fg); padding: 5px 10px; }
-.ent .link-aba:hover { border-color: var(--c-prazo); }
-.ent .chart-marcos { min-height: 0; margin: 6px 0 14px; }
-.ent table.marcos tr.feito td { color: var(--color-fg-muted); }
-.ent .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; letter-spacing: .02em; }
-.ent .tag-marco { background: rgba(91,156,246,.16); color: var(--c-prazo); }
-.ent .tag-risco { background: rgba(240,138,61,.16); color: var(--c-seg-risco); }
-.ent select.cm-sit { font: inherit; font-size: 12.5px; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 6px; padding: 3px 6px; }
-.ent .notas { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--color-border-line); display: flex; flex-direction: column; gap: 4px; }
-.ent .notas-tit { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--color-fg-muted); margin-bottom: 4px; }
-.ent .notas details { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 10px; padding: 0 14px; }
-.ent .notas details summary { padding: 10px 0; list-style: none; display: flex; align-items: center; gap: 8px; }
-.ent .notas details summary::-webkit-details-marker { display: none; }
-.ent .notas details summary::before { content: '▸'; color: var(--color-fg-muted); transition: transform .15s; display: inline-block; }
-.ent .notas details[open] summary::before { transform: rotate(90deg); }
-.ent .notas details[open] { padding-bottom: 8px; }
-.ent .notas details details { border: 0; padding: 0; background: none; }
-.ent .notas details .lead { font-size: 13px; color: var(--color-fg-muted); }
-.ent .secao.aba-cab { margin-top: 8px; }
-@media (max-width: 640px) {
-  .ent h1 { font-size: 24px; }
-  .ent .pl-big { font-size: 28px; }
-  .ent-tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
-  .ent-tabs button { white-space: nowrap; padding: 7px 10px; }
-  .ent table.cm-tab td > div { display: block; }
-}
-@media print { .ent .notas details { break-inside: avoid; } }
-
-/* ---------- Serviços terceiros em RDN ---------- */
-.ent .tc-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: 8px; overflow: hidden; }
-.ent .tc-seg button { font: inherit; font-size: 13.5px; min-height: 36px; padding: 0 14px; border: 0; background: var(--color-panel); color: var(--color-fg-muted); cursor: pointer; }
-.ent .tc-seg button + button { border-left: 1px solid var(--color-border-line); }
-.ent .tc-seg button[aria-pressed="true"] { background: var(--color-panel-2); color: var(--color-fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--c-prazo); }
-.ent .tc-tw { overflow-x: auto; }
-/* Esta aba usa mais largura da tela, por causa do número de colunas. */
-@media (min-width: 1400px) { #terceiros { --tc-larg: min(100vw - 64px, 1800px); width: var(--tc-larg); margin-left: calc((100% - var(--tc-larg)) / 2); } }
-.ent table.tc-tab { min-width: 1340px; font-size: 13px; }
-.ent table.tc-tab th { position: static; white-space: nowrap; }
-.ent table.tc-tab td { vertical-align: middle; }
-/* Todas as linhas do cronograma com a mesma altura; o nome ocupa no máximo 2 linhas. */
-.ent table.tc-tab tr.tc-tot td, .ent table.tc-tab tr.tc-grp td, .ent table.tc-tab tr.tc-sub td { height: 46px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
-.ent table.tc-tab .tc-set { width: 84px; white-space: nowrap; }
-.ent table.tc-tab th.tc-g, .ent table.tc-tab td.tc-g { width: 32%; padding-left: 0; padding-right: 0; }
-.ent .tc-fase { min-width: 300px; }
-.ent .tc-fase-in { display: flex; align-items: center; gap: 8px; }
-.ent .tc-txt { min-width: 0; line-height: 17px; }
-.ent .tc-nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.ent .tc-com-nota .tc-nome { -webkit-line-clamp: 1; line-clamp: 1; }
-.ent tr.tc-tot td { background: var(--color-panel-2); font-weight: 650; }
-.ent tr.tc-grp td { border-top: 1px solid var(--color-border-line); font-weight: 600; }
-.ent tr.tc-sub td { font-weight: 400; color: var(--color-fg); }
-.ent tr.tc-sub td.tc-fase, .ent tr.tc-sub td.tc-set + td[colspan] { padding-left: 46px; }
-.ent .tc-tg { width: 28px; height: 28px; flex: none; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--color-panel-2); color: var(--color-fg); font: 700 16px/1 var(--font-anthropic-sans); cursor: pointer; vertical-align: middle; }
-.ent .tc-setor { display: inline-block; max-width: 110px; overflow: hidden; text-overflow: ellipsis; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: rgba(91,156,246,.14); color: var(--c-prazo); vertical-align: middle; }
-.ent .tc-setor-sub { display: inline-block; max-width: 110px; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; font-size: 11px; color: var(--color-fg-muted); vertical-align: middle; }
-.ent .tc-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--color-fg-muted); line-height: 17px; font-size: 12.5px; }
-.ent .tc-nota { display: block; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-warn); font-size: 12px; }
-.ent .tc-st { display: inline-block; min-width: 104px; text-align: center; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.ent .tc-s-ok { background: rgba(63,191,127,.16); color: var(--color-ok); }
-.ent .tc-s-late { background: rgba(240,96,106,.16); color: var(--color-bad); }
-.ent .tc-s-run { background: rgba(232,163,61,.16); color: var(--color-warn); }
-.ent .tc-s-none { background: var(--color-panel-2); color: var(--color-fg-muted); }
-.ent input.tc-real { font: inherit; width: 64px; text-align: right; padding: 3px 6px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); }
-.ent input.tc-prev { width: 58px; }
-.ent .tc-hh { font-weight: 650; }
-.ent tr.tc-sub td.tc-hh { font-weight: 600; }
-.ent input.tc-real.erro { border-color: var(--color-bad); }
-.ent .tc-mini { font: inherit; font-size: 12.5px; cursor: pointer; background: none; border: 1px solid var(--color-border-line); border-radius: 6px; color: var(--color-fg); padding: 4px 9px; white-space: nowrap; display: inline-block; }
-.ent .tc-mini:hover, .ent .tc-mini.on { border-color: var(--c-prazo); }
-.ent .tc-acoes { white-space: nowrap; }
-.ent .tc-acoes .tc-mini + .tc-mini { margin-left: 6px; }
-.ent .tc-track { position: relative; min-width: 370px; height: 30px; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100% / var(--sem) - 1px), var(--cds-chart-grid) calc(100% / var(--sem) - 1px), var(--cds-chart-grid) calc(100% / var(--sem))); }
-.ent .tc-pb { position: absolute; top: 8px; height: 14px; border-radius: 3px; background: rgba(91,156,246,.38); }
-.ent .tc-rb { position: absolute; top: 11px; height: 8px; border-radius: 2px; background: var(--color-ok); }
-.ent .tc-total .tc-pb { background: rgba(91,156,246,.7); }
-.ent tr.tc-sub .tc-pb { top: 10px; height: 10px; } .ent tr.tc-sub .tc-rb { top: 12px; height: 6px; }
-.ent .tc-hoje { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bad); z-index: 2; pointer-events: none; }
-.ent .tc-tbd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--color-fg-muted); }
-.ent .tc-meses { display: flex; border-bottom: 1px solid var(--color-border-line); }
-.ent .tc-meses div, .ent .tc-sems div { font-size: 11.5px; font-weight: 500; text-align: center; overflow: hidden; border-left: 1px solid var(--color-border-line); }
-.ent .tc-sems { display: grid; grid-template-columns: repeat(var(--sem), minmax(0, 1fr)); }
-.ent tr.tc-fotos td { background: var(--color-bg); padding: 12px 14px 14px 46px; }
-.ent .tc-fotos-cab { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-.ent .tc-fotos-cab strong { margin-right: 8px; }
-.ent input.tc-leg { min-width: 240px; }
-.ent .tc-arq { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.ent .tc-btn-foto { border-color: var(--c-prazo); background: rgba(91,156,246,.14); padding: 7px 12px; }
-.ent .tc-sem { margin-top: 8px; }
-.ent .tc-sem-t { font-size: 12px; color: var(--color-fg-muted); margin-bottom: 6px; }
-.ent .tc-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
-.ent .tc-thumb { font: inherit; font-size: 11.5px; color: var(--color-fg-muted); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 4px; width: 150px; cursor: pointer; text-align: left; }
-.ent .tc-thumb img { display: block; width: 100%; height: 100px; object-fit: cover; border-radius: 5px; margin-bottom: 4px; }
-.ent .tc-thumb span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tc-dlg { background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 20px; width: min(560px, 94vw); }
-.tc-dlg::backdrop { background: rgba(20,30,45,.45); }
-.tc-dlg h3 { margin: 0 0 12px; font-size: 17px; }
-.tc-dlg label { display: block; font-size: 12.5px; color: var(--color-fg-muted); margin: 10px 0 4px; }
-.tc-dlg input, .tc-dlg textarea, .tc-dlg select { font: inherit; font-size: 15px; width: 100%; padding: 8px 10px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-bg); color: var(--color-fg); }
-.tc-dlg textarea { min-height: 76px; resize: vertical; }
-.tc-dlg .tc-lin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.tc-dlg .tc-bts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
-.tc-dlg button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--color-border-line); background: none; color: var(--color-fg); padding: 8px 16px; min-height: 40px; }
-.tc-dlg button.prim { background: var(--color-fg); color: var(--color-bg); font-weight: 600; }
-.tc-dlg button.perigo { color: var(--color-bad); border-color: rgba(240,96,106,.5); margin-left: auto; }
-.tc-dlg .tc-msg { font-size: 12.5px; color: var(--color-warn); min-height: 1em; margin-top: 8px; }
-#tc-foto { width: min(1000px, 96vw); }
-#tc-foto img { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto 10px; border-radius: 8px; }
 </style>
-
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="dash-lite.js"></script>
+<script src="ponte.js"></script>
+</head>
+<body class="sem-login">
+<div class="barra-site">
+  <p class="usuario" id="usuario" hidden><span id="usuario-email"></span><a id="link-carga" href="carregar-dados.html" hidden>Carregar dados</a><button type="button" id="btn-sair">Sair</button></p>
+  <p class="usuario" id="visitante" hidden><span id="visitante-txt">Só leitura</span><button type="button" id="btn-entrar-topo">Entrar para editar</button></p>
+  <p class="aviso-fb" id="painel-aviso" hidden></p>
+  <p class="aviso-fb" id="abrindo" role="status">Abrindo o painel…</p>
+  <div class="login" id="login" hidden>
+    <h2>Entrar no painel</h2>
+    <p>O painel é só para contas liberadas. Entre com a sua conta Google.</p>
+    <button type="button" id="btn-entrar">Entrar com Google</button>
+    <p class="login-msg" id="login-msg" hidden></p>
+  </div>
+</div>
 <div class="ent">
   <header id="topo">
-    <div class="hero">
-      <div class="hero-txt">
-        <div class="eyebrow">Indústria Rondon · Gestão da entressafra</div>
-        <h1>Entressafra 26/27</h1>
-        <div class="chips"><span class="chip" data-draw="esf-periodo">—</span><span class="chip chip-forte" data-draw="esf-dia">—</span></div>
-      </div>
-      <p class="usuario" id="usuario" hidden><span id="usuario-email"></span><a id="link-carga" href="carregar-dados.html" hidden>Carregar dados</a><button type="button" id="btn-sair">Sair</button></p>
-      <p class="usuario" id="visitante" hidden><span id="visitante-txt">Só leitura</span><button type="button" id="btn-entrar-topo">Entrar para editar</button></p>
-    </div>
-    <div class="barra grossa" aria-hidden="true"><i data-draw="esf-bar"></i></div>
-    <p class="aviso-fb" id="painel-aviso" hidden></p>
-    <p class="aviso-fb" id="abrindo" role="status">Abrindo o painel…</p>
-    <div class="login" id="login" hidden>
-      <h2>Entrar no painel</h2>
-      <p>O painel é só para contas liberadas. Entre com a sua conta Google.</p>
-      <button type="button" id="btn-entrar">Entrar com Google</button>
-      <p class="login-msg" id="login-msg" hidden></p>
-    </div>
+    <h1>Entressafra 26/27 – Rondon</h1>
+    <p class="sub">Painel da gerência industrial para acompanhar a entressafra: materiais, serviços internos e de terceiros, custos e comissionamento. A Visão geral mostra a data de cada base.</p>
+    
     <nav class="ent-tabs" role="tablist" aria-label="Abas do painel">
       <button type="button" role="tab" class="on" aria-selected="true" data-tab="visao">Visão geral</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="materiais">Materiais</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="cronograma">Cronograma</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="materiais">Follow-up de materiais</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="cronograma">Cronograma de serviços</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="terceiros">Serviços de terceiros</button>
       <button type="button" role="tab" aria-selected="false" data-tab="custos">Custos</button>
       <button type="button" role="tab" aria-selected="false" data-tab="comissionamento">Comissionamento</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="terceiros">Serviços terceiros</button>
     </nav>
   </header>
 
   <section class="aba" id="visao" data-tab-panel>
-    <div class="pilares">
-      <div class="pilar pl-prazo" data-draw="v-prazo"></div>
-      <div class="pilar pl-custo" data-draw="v-custo"></div>
-      <div class="pilar pl-seg" data-draw="v-seg"></div>
+    <div class="cards" id="v-cartoes">
+      <div class="card" id="v-c-prazo">
+        <div class="lbl">Dias para o fim da entressafra</div>
+        <div class="big"><span data-draw="v-faltam">—</span></div>
+        <div class="barra"><i data-draw="v-bar-prazo"></i></div>
+        <div class="delta">dia <span data-draw="v-dia">—</span> de <span data-draw="v-total">—</span> (<span data-draw="v-corrido">—</span> do prazo), até 15/02/2027</div>
+      </div>
+      <div class="card" id="v-c-terc" data-embeddable>
+        <div class="lbl">Serviços de terceiros, realizado</div>
+        <div class="big"><span data-draw="v-tc" data-source="tc_resumo" data-field="real" data-where="setor=Todos" class="dash-skeleton">—</span></div>
+        <div class="barra"><i data-draw="v-bar-tc" style="background:var(--color-ok)"></i></div>
+        <div class="delta">previsto até hoje: <span data-draw="v-tc-p" data-source="tc_resumo" data-field="previsto" data-where="setor=Todos">—</span> · <span data-draw="v-tc-n" data-source="tc_resumo" data-field="servicos" data-where="setor=Todos">—</span> serviços</div>
+        <button type="button" class="ir" data-ir="terceiros">Abrir serviços de terceiros</button>
+      </div>
+      <div class="card" id="v-c-int" data-embeddable>
+        <div class="lbl">Saldo de horas das equipes próprias</div>
+        <div class="big"><span data-draw="v-int" data-source="p_kpi" data-field="saldo" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta"><span data-draw="v-int-s" data-source="p_kpi" data-field="h_servico" data-row="0">—</span> de serviço no plano · <span data-draw="v-int-f" data-source="p_kpi" data-field="falta" data-row="0">—</span> de <span data-draw="v-int-e" data-source="p_kpi" data-field="equipes_prop" data-row="0">—</span> equipes não fecham</div>
+        <button type="button" class="ir" data-ir="cronograma">Abrir cronograma de serviços</button>
+      </div>
+      <div class="card" id="v-c-mat" data-embeddable>
+        <div class="lbl">Materiais do orçamento que chegaram</div>
+        <div class="big"><span data-draw="v-mat" data-source="v_materiais" data-field="pct" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="barra"><i data-draw="v-bar-mat"></i></div>
+        <div class="delta"><span data-draw="v-mat-c" data-source="o_kpi" data-field="chegou" data-row="0">—</span> de <span data-draw="v-mat-l" data-source="o_kpi" data-field="linhas" data-row="0">—</span> linhas, orçadas em <span data-draw="v-orc" data-source="o_kpi" data-field="valor" data-row="0">—</span> · <span data-draw="v-mat-p" data-source="m_kpi" data-field="pendentes" data-row="0">—</span> linhas pendentes no follow-up</div>
+        <button type="button" class="ir" data-ir="materiais">Abrir follow-up de materiais</button>
+      </div>
+      <div class="card" id="v-c-custo" data-embeddable>
+        <div class="lbl">Custo lançado desde 12/12/2026</div>
+        <div class="big"><span data-draw="v-custo" data-source="v_custo" data-field="total" data-row="0" class="dash-skeleton">—</span></div>
+        <div class="delta">o arquivo de custos vai até <span data-draw="v-custo-u" data-source="v_custo" data-field="ultima" data-row="0">—</span></div>
+        <button type="button" class="ir" data-ir="custos">Abrir custos</button>
+      </div>
+      <div class="card" id="v-c-cm" data-embeddable>
+        <div class="lbl">Etapas de comissionamento concluídas</div>
+        <div class="big"><span data-draw="v-cm" data-source="cm_kpi" data-field="concluidas" data-row="0" class="dash-skeleton">—</span> / <span data-draw="v-cm-t" data-source="cm_kpi" data-field="total" data-row="0">—</span></div>
+        <div class="barra"><i data-draw="v-bar-cm" style="background:var(--color-ok)"></i></div>
+        <div class="delta"><span data-draw="v-cm-a" data-source="cm_kpi" data-field="atrasadas" data-row="0">—</span> atrasadas · próxima: <span data-draw="v-cm-p" data-source="cm_kpi" data-field="prox_titulo" data-row="0">—</span>, em <span data-draw="v-cm-d" data-source="cm_kpi" data-field="prox_data" data-row="0">—</span> · <span data-draw="v-risco" data-source="cm_kpi" data-field="risco_7d" data-row="0">—</span> de <span data-draw="v-risco-t" data-source="cm_kpi" data-field="risco_total" data-row="0">—</span> atividades de risco nos próximos 7 dias</div>
+        <button type="button" class="ir" data-ir="comissionamento">Abrir comissionamento</button>
+      </div>
     </div>
 
-    <div class="panel" id="v-marcos">
-      <div class="tblhead">
-        <div><h2>Datas marco</h2><p class="sub" style="margin:0">Losango verde: cumprido · azul: em andamento · vermelho: atrasado · cinza: a vir.</p></div>
-        <button type="button" class="link-aba" onclick="abrirAba('comissionamento', true)">Ver comissionamento →</button>
-      </div>
-      <div class="chart chart-marcos" data-draw="v-marcos-ch"></div>
+    <div class="panel" id="v-marcos" data-embeddable>
+      <h2>Datas marco</h2>
+      <div class="chart chart-marcos" data-draw="v-marcos-ch" data-source="marcos"></div>
       <div class="tw">
-        <table class="marcos">
-          <thead><tr><th>Data</th><th>Marco</th><th>Área</th><th>Situação</th></tr></thead>
+        <table data-source="marcos" data-row-key="id">
+          <thead><tr><th data-field="inicio">Data</th><th data-field="titulo">Marco</th><th data-field="area">Área</th><th data-field="situacao">Situação</th></tr></thead>
           <tbody data-draw="v-marcos-tb"></tbody>
         </table>
       </div>
     </div>
 
-    <div>
-      <h2 class="titulo-sec">Andamento por frente</h2>
-      <div class="frentes" data-draw="v-frentes"></div>
-    </div>
-
-    <div class="notas">
-      <div class="notas-tit">Notas e fontes</div>
-      <details>
-        <summary>Como os três indicadores do topo são calculados</summary>
-        <ul>
-          <li>Prazo: a entressafra vai de 21/12/2026 a 15/02/2027, 57 dias contando os dois. A barra mostra a parte do período que já passou. O próximo marco vem da lista de datas marco.</li>
-          <li>Custo: soma dos lançamentos da aba Custos a partir do início usado lá. O orçamento de materiais e o que já chegou vêm da aba Materiais (orçamento MIR01570 cruzado com o follow-up ESR06015).</li>
-          <li>Segurança: dias sem acidente contam desde o último acidente registrado no arquivo seguranca.json, ou desde 21/12/2026 se não houver nenhum. Quase acidentes, incidentes e desvios aparecem como eventos, mas não zeram a contagem.</li>
-          <li>Atividades de risco: etapas e atividades do comissionamento marcadas como risco (testes hidrostáticos, sopragem, curvas de aquecimento, trip e acoplamento de turbinas, guindaste, testes com vapor). A marcação inicial foi feita pelo nome da atividade e pode ser corrigida no arquivo.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Arquivo de segurança (seguranca.json)</summary>
-        <ul>
-          <li>Uma linha por evento, com as colunas data (AAAA-MM-DD), tipo, descricao e setor.</li>
-          <li>Tipos sugeridos: Acidente com afastamento, Acidente sem afastamento, Quase acidente, Incidente, Desvio. Qualquer tipo com a palavra acidente, menos quase acidente, zera os dias sem acidente.</li>
-          <li>Sobe pela página Carregar dados, com o nome seguranca.json, como os outros arquivos.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Datas marco</summary>
-        <ul>
-          <li>Os marcos vêm do arquivo comissionamento.json: as linhas marcadas como marco (início e fim da entressafra e as etapas principais da partida).</li>
-          <li>Um marco fica cumprido quando a etapa é marcada como Concluída na aba Comissionamento. Início e fim da entressafra se cumprem sozinhos pela data.</li>
-        </ul>
-      </details>
+    <div class="panel" id="v-bases">
+      <h2>Data de cada base</h2>
+      <p class="sub">Os relatórios de materiais, orçamento, alocação e custos entram quando o arquivo novo chega. Serviços de terceiros e comissionamento são lançados no site, com a conta liberada.</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Base</th><th>Onde aparece</th><th>Data</th><th>Idade</th></tr></thead>
+          <tbody>
+            <tr><td>Follow-up de pedidos (ESR06015)</td><td>Follow-up de materiais</td><td class="nw"><span data-draw="v-b-mat" data-source="materiais" data-field="rel_atual" data-row="0">—</span></td><td class="nw"><span data-draw="v-b-idade" data-dia="materiais">—</span></td></tr>
+            <tr><td>Orçamento de materiais (MIR01570)</td><td>Follow-up de materiais</td><td class="nw">12/12/2026</td><td class="nw"><span data-draw="v-b-idade" data-dia="2026-12-12">—</span></td></tr>
+            <tr><td>Alocação, exceções e relação de atividades</td><td>Cronograma de serviços</td><td class="nw">12/12/2026</td><td class="nw"><span data-draw="v-b-idade" data-dia="2026-12-12">—</span></td></tr>
+            <tr><td>Custos da indústria (último lançamento)</td><td>Custos</td><td class="nw"><span data-draw="v-b-custo" data-source="v_custo" data-field="ultima" data-row="0">—</span></td><td class="nw"><span data-draw="v-b-idade" data-dia="custos">—</span></td></tr>
+            <tr><td>Planilhas de start-up e calendário de partida</td><td>Comissionamento</td><td class="nw">12/12/2026</td><td class="nw"><span data-draw="v-b-idade" data-dia="2026-12-12">—</span></td></tr>
+            <tr><td>Serviços de terceiros</td><td>Serviços de terceiros</td><td colspan="2">lançados no site</td></tr>
+            <tr><td>OS e apontamento de horas</td><td>Cronograma de serviços</td><td colspan="2">ainda não recebidos</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   <section class="aba" id="materiais" data-tab-panel hidden>
-    <div class="aba-cab" id="o-topo">
-      <div><h2>Materiais</h2><p class="fonte">Orçamento MIR01570 · follow-up ESR06015 de <span data-draw="m-rel">—</span></p></div>
-    </div>
-
-    <div class="cards" id="o-cartoes">
-      <div class="card destaque-custo so-valor"><div class="lbl">Valor do orçamento</div><div class="big"><span data-draw="o-k-valor" class="dash-skeleton">—</span></div><div class="delta"><span data-draw="o-k-linhas">—</span> linhas compradas</div></div>
-      <div class="card"><div class="lbl">Já chegaram</div><div class="big good"><span data-draw="o-k-chegou" class="dash-skeleton">—</span></div><div class="delta">linhas do orçamento, pelo follow-up</div></div>
-      <div class="card"><div class="lbl">A caminho</div><div class="big"><span data-draw="o-k-caminho" class="dash-skeleton">—</span></div><div class="delta">pedido, RC ou sem saldo</div></div>
-      <div class="card"><div class="lbl">Sem vínculo</div><div class="big warn"><span data-draw="o-k-sem" class="dash-skeleton">—</span></div><div class="delta"><span data-draw="o-k-canc">—</span> canceladas · <span data-draw="o-k-gen">—</span> com código 999999</div></div>
-      <div class="card"><div class="lbl">Com equipe</div><div class="big"><span data-draw="o-k-eq" class="dash-skeleton">—</span></div><div class="delta">linhas com equipe digitada</div></div>
+    <div id="o-topo">
+      <h2>Materiais do orçamento por equipe</h2>
+      <p class="sub">Orçamento MIR01570 do José, emitido em 12/12/2026: só as linhas com quantidade acima de zero, separadas por setor. A situação vem do follow-up de materiais e se atualiza sozinha quando um follow-up novo é carregado.</p>
+      <p class="lead"><b data-draw="o-k-linhas" class="dash-skeleton">—</b> linhas compradas, somando <b data-draw="o-k-valor" class="dash-skeleton">—</b>. Pelo follow-up, <b data-draw="o-k-chegou" class="dash-skeleton">—</b> já chegaram, <b data-draw="o-k-caminho" class="dash-skeleton">—</b> estão a caminho, <b data-draw="o-k-canc" class="dash-skeleton">—</b> aparecem como canceladas e <b data-draw="o-k-sem" class="dash-skeleton">—</b> não têm linha correspondente no follow-up (<span data-draw="o-k-gen">—</span> delas com o código genérico 999999). <b data-draw="o-k-eq" class="dash-skeleton">—</b> linhas já têm equipe.</p>
     </div>
 
     <div class="panel" id="o-setores" data-embeddable>
       <h2>Orçamento por setor</h2>
+      <p class="sub">Setor pela coluna Equipe do orçamento (OM mecânica, OE elétrica, IN instrumentação, MO moenda, DE destilaria, FA fábrica, CA caldeiras, CL caldeiraria, TC tratamento de caldo, LI laboratório, OB civil).</p>
       <div class="tw">
         <table data-source="o_setor" data-row-key="setor">
           <thead><tr><th data-field="setor">Setor</th><th class="n" data-field="linhas">Linhas</th><th class="n" data-field="valor">Valor</th><th class="n" data-field="chegou">Chegaram</th><th class="n" data-field="caminho">A caminho</th><th class="n" data-field="sem_vinculo">Sem vínculo ou canceladas</th><th class="n" data-field="com_equipe">Com equipe</th></tr></thead>
@@ -384,7 +318,7 @@ a { color: #1f5fc0; }
       <div class="tblhead">
         <div>
           <h2>Materiais e equipes</h2>
-          <p class="sub" style="margin:0"><span data-draw="o-n">—</span>.<span class="so-edicao"> Digite a equipe na linha e saia do campo para salvar.</span></p>
+          <p class="sub" style="margin:0"><span data-draw="o-n">—</span>. Digite a equipe na linha e saia do campo para salvar.</p>
         </div>
         <div class="filters">
           <select class="dash-select" data-draw="o-f-setor" aria-label="Setor" data-source="orcamento"></select>
@@ -398,7 +332,7 @@ a { color: #1f5fc0; }
           <input class="dash-select" id="o-f-busca" type="search" placeholder="Buscar material, código ou equipamento" aria-label="Buscar material">
         </div>
       </div>
-      <p class="sub bad" id="o-unsaved" hidden>A equipe não foi salva. Confira a conexão com a internet e com o Firebase.</p>
+      <p class="sub bad" id="o-unsaved" hidden>A equipe não foi salva. Entre com uma conta liberada.</p>
       <datalist id="o-eq-lista" data-draw="o-eq-lista" data-source="equipes"></datalist>
       <div class="tw">
         <table class="o-tab" data-source="o_linhas" data-row-key="id">
@@ -408,9 +342,21 @@ a { color: #1f5fc0; }
       </div>
     </div>
 
+    <details id="o-notas">
+      <summary>Como o orçamento é cruzado com o follow-up</summary>
+      <ul>
+        <li>Chave: o código do material do orçamento contra o código do item no follow-up. O orçamento não traz número de requisição, e os centros de custo dos dois relatórios são diferentes, então não servem de chave.</li>
+        <li>Quando o mesmo código aparece em várias linhas do follow-up, vale primeiro a de mesma quantidade, depois a não cancelada e a mais recente. Cada linha do follow-up atende uma linha do orçamento. Se as linhas do follow-up desse código acabam, a linha do orçamento mostra a situação da melhor delas e fica marcada como código repetido.</li>
+        <li>Linhas com o código genérico 999999 e códigos que não estão no follow-up ficam como sem vínculo.</li>
+        <li>Já chegou: Entregue ou Pronto para retirada no follow-up. A caminho: pedido emitido, RC em aprovação ou sem saldo no estoque.</li>
+        <li>A equipe é digitada no site e vale para todos que abrem a página. Só conta liberada consegue gravar.</li>
+      </ul>
+    </details>
 
-    <div class="aba-cab secao" id="m-topo">
-      <div><h2>Follow-up de pedidos</h2><p class="fonte">ESR06015 de <span data-draw="m-rel">—</span>, comparado com o de <span data-draw="m-relant">—</span></p></div>
+    <div id="m-topo" class="secao">
+      <h2>Follow-up de materiais</h2>
+      <p class="sub">Relatório ESR06015 (Indústria, somente entressafra IND) de <span data-draw="m-rel" data-source="materiais" data-field="rel_atual" data-row="0">—</span>, comparado com o de <span data-draw="m-relant" data-source="materiais" data-field="rel_anterior" data-row="0">—</span>. Dias contados até a data do relatório.</p>
+      <p class="lead"><b data-draw="m-t-pend" data-source="m_kpi" data-field="pendentes" data-row="0" class="dash-skeleton">—</b> linhas ainda não foram entregues, cerca de <b data-draw="m-t-valor" data-source="m_kpi" data-field="valor_pendente" data-row="0" class="dash-skeleton">—</b> a preço médio. Desde o relatório anterior, <b data-draw="m-t-mud" data-source="m_kpi" data-field="mudaram" data-row="0" class="dash-skeleton">—</b> linhas mudaram de situação, e <b data-draw="m-t-atend" data-source="m_kpi" data-field="viraram_entregue" data-row="0" class="dash-skeleton">—</b> delas foram entregues. A pendência mais antiga tem <b data-draw="m-t-max" data-source="m_kpi" data-field="max_dias" data-row="0" class="dash-skeleton">—</b> dias.</p>
     </div>
 
     <div class="cards" id="m-cartoes">
@@ -424,12 +370,7 @@ a { color: #1f5fc0; }
         <div class="big"><span data-draw="m-k-pend" data-source="m_kpi" data-field="pendentes" data-row="0" class="dash-skeleton">—</span></div>
         <div class="delta">no anterior: <span data-draw="m-k-pend0" data-source="m_kpi" data-field="pendentes_ant" data-row="0">—</span></div>
       </div>
-      <div class="card" id="m-c-max">
-        <div class="lbl">Pendência mais antiga</div>
-        <div class="big"><span data-draw="m-t-max" class="dash-skeleton">—</span></div>
-        <div class="delta">dias desde a solicitação</div>
-      </div>
-      <div class="card so-valor" id="m-c-valor" data-embeddable>
+      <div class="card" id="m-c-valor" data-embeddable>
         <div class="lbl">Valor estimado pendente</div>
         <div class="big"><span data-draw="m-k-valor" data-source="m_kpi" data-field="valor_pendente" data-row="0" class="dash-skeleton">—</span></div>
         <div class="delta">quantidade × preço médio do estoque</div>
@@ -454,7 +395,7 @@ a { color: #1f5fc0; }
     <div class="two">
       <div class="panel" id="m-por-solicitante" data-embeddable>
         <h2>Pendências por solicitante</h2>
-        <p class="sub">Clique numa barra para filtrar a lista de itens.</p>
+        <p class="sub">Linhas não entregues e não canceladas, por situação. Clique numa barra para filtrar a lista de itens.</p>
         <div class="legend">
           <span><i class="sw" data-grp="Sem saldo / ressuprimento"></i>Sem saldo</span>
           <span><i class="sw" data-grp="RC / aprovação"></i>RC / aprovação</span>
@@ -465,6 +406,7 @@ a { color: #1f5fc0; }
       </div>
       <div class="panel" id="m-idade" data-embeddable>
         <h2>Idade das pendências</h2>
+        <p class="sub">Dias desde a data da solicitação, mesmas cores por situação.</p>
         <div class="legend">
           <span><i class="sw" data-grp="Sem saldo / ressuprimento"></i>Sem saldo</span>
           <span><i class="sw" data-grp="RC / aprovação"></i>RC / aprovação</span>
@@ -504,7 +446,24 @@ a { color: #1f5fc0; }
     </div>
 
     <div class="panel" id="m-mudancas">
-      <h2>O que mudou desde o relatório anterior</h2>
+      <div class="tblhead">
+        <div>
+          <h2>O que mudou desde o relatório anterior</h2>
+          <p class="sub" style="margin:0">Linhas cuja situação mudou entre os dois relatórios, e linhas que apareceram só no atual. Mostrando <span data-draw="m-n-mud">—</span>.</p>
+        </div>
+        <div class="filters">
+          <select class="dash-select" data-draw="m-fm-sol" aria-label="Solicitante" data-source="materiais"></select>
+          <select class="dash-select" id="m-fm-grupo" aria-label="Situação atual">
+            <option value="">Todas as situações atuais</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Pronto p/ retirada">Pronto p/ retirada</option>
+            <option value="Pedido emitido">Pedido emitido</option>
+            <option value="RC / aprovação">RC / aprovação</option>
+            <option value="Sem saldo / ressuprimento">Sem saldo / ressuprimento</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+        </div>
+      </div>
       <div class="tw">
         <table data-source="materiais" data-row-key="linha">
           <thead><tr><th data-field="solicitacao">Solicitação</th><th data-field="descricao">Descrição</th><th data-field="solicitante">Solicitante</th><th data-field="situacao_ant">No anterior</th><th data-field="situacao">No atual</th><th class="n" data-field="valor_est">Valor est.</th></tr></thead>
@@ -515,6 +474,7 @@ a { color: #1f5fc0; }
 
     <div class="panel" id="m-centros">
       <h2>Pendências por centro de custo</h2>
+      <p class="sub">O relatório não traz equipamento nem OS nas linhas da entressafra, então o agrupamento é pelo centro de custo.</p>
       <div class="tw">
         <table data-source="m_cc" data-row-key="cc">
           <thead><tr><th data-field="cc">Centro de custo</th><th class="n" data-field="pendentes">Pendentes</th><th class="n" data-field="valor">Valor estimado</th></tr></thead>
@@ -523,54 +483,27 @@ a { color: #1f5fc0; }
       </div>
     </div>
 
-    <div class="notas">
-      <div class="notas-tit">Notas e fontes</div>
-      <details>
-        <summary>Resumo da aba em texto</summary>
-        <p class="lead"><b data-draw="o-k-linhas" class="dash-skeleton">—</b> linhas compradas<span class="so-valor">, somando <b data-draw="o-k-valor" class="dash-skeleton">—</b></span>. Pelo follow-up, <b data-draw="o-k-chegou" class="dash-skeleton">—</b> já chegaram, <b data-draw="o-k-caminho" class="dash-skeleton">—</b> estão a caminho, <b data-draw="o-k-canc" class="dash-skeleton">—</b> aparecem como canceladas e <b data-draw="o-k-sem" class="dash-skeleton">—</b> não têm linha correspondente no follow-up (<span data-draw="o-k-gen">—</span> delas com o código genérico 999999). <b data-draw="o-k-eq" class="dash-skeleton">—</b> linhas já têm equipe.</p>
-        <p class="lead"><b data-draw="m-t-pend" data-source="m_kpi" data-field="pendentes" data-row="0" class="dash-skeleton">—</b> linhas ainda não foram entregues<span class="so-valor">, cerca de <b data-draw="m-t-valor" data-source="m_kpi" data-field="valor_pendente" data-row="0" class="dash-skeleton">—</b> a preço médio</span>. Desde o relatório anterior, <b data-draw="m-t-mud" data-source="m_kpi" data-field="mudaram" data-row="0" class="dash-skeleton">—</b> linhas mudaram de situação, e <b data-draw="m-t-atend" data-source="m_kpi" data-field="viraram_entregue" data-row="0" class="dash-skeleton">—</b> delas foram entregues. A pendência mais antiga tem <b data-draw="m-t-max" data-source="m_kpi" data-field="max_dias" data-row="0" class="dash-skeleton">—</b> dias.</p>
-      </details>
-      <details>
-        <summary>De onde vêm os dados desta aba</summary>
-        <ul>
-          <li>Orçamento MIR01570 do José, emitido em 12/12/2026: só as linhas com quantidade acima de zero, separadas por setor. A situação vem do follow-up de materiais e se atualiza sozinha quando um follow-up novo é carregado.</li>
-          <li>Setor pela coluna Equipe do orçamento (OM mecânica, OE elétrica, IN instrumentação, MO moenda, DE destilaria, FA fábrica, CA caldeiras, CL caldeiraria, TC tratamento de caldo, LI laboratório, OB civil).</li>
-          <li>Dias desde a data da solicitação, nas mesmas cores por situação.</li>
-          <li>Linhas cuja situação mudou entre os dois relatórios, e linhas que apareceram só no atual.</li>
-          <li>O relatório não traz equipamento nem OS nas linhas da entressafra, então o agrupamento é pelo centro de custo.</li>
-          <li>Follow-up: Relatório ESR06015 (Indústria, somente entressafra IND) de <span data-draw="m-rel" data-source="materiais" data-field="rel_atual" data-row="0">—</span>, comparado com o de <span data-draw="m-relant" data-source="materiais" data-field="rel_anterior" data-row="0">—</span>. Dias contados até a data do relatório.</li>
-        </ul>
-      </details>
-      <details id="o-notas">
-        <summary>Como o orçamento é cruzado com o follow-up</summary>
-        <ul>
-          <li>Chave: o código do material do orçamento contra o código do item no follow-up. O orçamento não traz número de requisição, e os centros de custo dos dois relatórios são diferentes, então não servem de chave.</li>
-          <li>Quando o mesmo código aparece em várias linhas do follow-up, vale primeiro a de mesma quantidade, depois a não cancelada e a mais recente. Cada linha do follow-up atende uma linha do orçamento. Se as linhas do follow-up desse código acabam, a linha do orçamento mostra a situação da melhor delas e fica marcada como código repetido.</li>
-          <li>Linhas com o código genérico 999999 e códigos que não estão no follow-up ficam como sem vínculo.</li>
-          <li>Já chegou: Entregue ou Pronto para retirada no follow-up. A caminho: pedido emitido, RC em aprovação ou sem saldo no estoque.</li>
-          <li>A equipe digitada fica salva no Firebase e aparece na hora para todos que estão com o painel aberto.</li>
-        </ul>
-      </details>
-      <details id="m-notas">
-        <summary>Como as situações do relatório foram agrupadas</summary>
-        <ul>
-          <li>Entregue: Atendido e Pedido fechado.</li>
-          <li>Pronto p/ retirada: Pronto para retirada e transferências entre depósitos já realizadas.</li>
-          <li>Pedido emitido: Pedido, Pedido alterado e Pedido aguardando supervisor.</li>
-          <li>RC / aprovação: RC em cotação, RC liberada para cotação, RC aguardando gerente ou supervisor, RC transferência de filial e aprovação do encarregado.</li>
-          <li>Sem saldo / ressuprimento: Saldo insuficiente e Ressuprimento.</li>
-          <li>Cancelado: cancelada pela gerência, pelo encarregado ou pelo almoxarifado, e pedido ou RC cancelados.</li>
-          <li>Valor estimado é a quantidade solicitada vezes o preço médio do estoque. Itens novos e serviços vêm com preço médio zero e entram sem valor, então o total fica abaixo do real.</li>
-          <li>O relatório repete algumas linhas idênticas. Elas foram mantidas como vieram, o que pode contar o mesmo item mais de uma vez.</li>
-          <li>A comparação com o relatório anterior casa as linhas por solicitação, item, quantidade e centro de custo. Descrições e nomes vêm cortados como no relatório.</li>
-        </ul>
-      </details>
-    </div>
+    <details id="m-notas">
+      <summary>Como as situações do relatório foram agrupadas</summary>
+      <ul>
+        <li>Entregue: Atendido e Pedido fechado.</li>
+        <li>Pronto p/ retirada: Pronto para retirada e transferências entre depósitos já realizadas.</li>
+        <li>Pedido emitido: Pedido, Pedido alterado e Pedido aguardando supervisor.</li>
+        <li>RC / aprovação: RC em cotação, RC liberada para cotação, RC aguardando gerente ou supervisor, RC transferência de filial e aprovação do encarregado.</li>
+        <li>Sem saldo / ressuprimento: Saldo insuficiente e Ressuprimento.</li>
+        <li>Cancelado: cancelada pela gerência, pelo encarregado ou pelo almoxarifado, e pedido ou RC cancelados.</li>
+        <li>Valor estimado é a quantidade solicitada vezes o preço médio do estoque. Itens novos e serviços vêm com preço médio zero e entram sem valor, então o total fica abaixo do real.</li>
+        <li>O relatório repete algumas linhas idênticas. Elas foram mantidas como vieram, o que pode contar o mesmo item mais de uma vez.</li>
+        <li>A comparação com o relatório anterior casa as linhas por solicitação, item, quantidade e centro de custo. Descrições e nomes vêm cortados como no relatório.</li>
+      </ul>
+    </details>
   </section>
 
   <section class="aba" id="cronograma" data-tab-panel hidden>
-    <div class="aba-cab" id="cr-topo">
-      <div><h2>Cronograma</h2><p class="fonte">Plano de serviços internos de <span data-draw="p-t-de">—</span> a <span data-draw="p-t-ate">—</span> · execução por OS e apontamento</p></div>
+    <div id="cr-topo">
+      <h2>Cronograma de serviços internos</h2>
+      <p class="sub">Primeiro o plano: as atividades da relação do José contra a mão de obra alocada de <span data-draw="p-t-de" data-source="p_kpi" data-field="de" data-row="0">—</span> a <span data-draw="p-t-ate" data-source="p_kpi" data-field="ate" data-row="0">—</span>, já sem férias e feriados. Depois, a execução: OS do sistema e apontamento semanal de horas.</p>
+      <p class="lead">O plano tem <b data-draw="p-t-serv" data-source="p_kpi" data-field="h_servico" data-row="0">—</b> de serviço em <b data-draw="p-t-ativ" data-source="p_kpi" data-field="atividades" data-row="0">—</b> atividades. As equipes próprias têm <b data-draw="p-t-disp" data-source="p_kpi" data-field="h_disp" data-row="0">—</b> disponíveis, e <b data-draw="p-t-falta" data-source="p_kpi" data-field="falta" data-row="0">—</b> delas não fecham o serviço até o fim do período.</p>
     </div>
 
     <div class="cards" id="p-cartoes">
@@ -627,6 +560,7 @@ a { color: #1f5fc0; }
 
     <div class="panel" id="p-equipes" data-embeddable>
       <h2>Horas por equipe</h2>
+      <p class="sub">As que não fecham primeiro. Término é o dia em que a última atividade da equipe acaba pela programação.</p>
       <div class="tw">
         <table data-source="p_equipe" data-row-key="equipe">
           <thead><tr><th data-field="equipe">Equipe</th><th data-field="nome">Nome</th><th data-field="setor">Setor</th><th class="n" data-field="pessoas">Pessoas</th><th class="n" data-field="h_arquivo">H no relatório</th><th class="n" data-field="h_disp">H disponíveis</th><th class="n" data-field="h_servico">H de serviço</th><th class="n" data-field="saldo">Saldo</th><th data-field="termino">Término</th><th data-field="situacao">Situação</th></tr></thead>
@@ -650,6 +584,7 @@ a { color: #1f5fc0; }
           </select>
         </div>
       </div>
+      <p class="sub">Férias e feriados vêm do relatório de exceções, por pessoa. Os treinamentos estão na relação de atividades, por equipe, e as datas são as da programação.</p>
       <div class="tw">
         <table data-source="p_exc" data-row-key="chave">
           <thead><tr><th data-field="nome">Funcionário</th><th data-field="equipe">Equipe</th><th data-field="motivo">Motivo</th><th data-field="de">De</th><th data-field="ate">Até</th><th class="n" data-field="dias">Dias úteis</th><th class="n" data-field="horas">Horas a menos</th></tr></thead>
@@ -660,6 +595,7 @@ a { color: #1f5fc0; }
 
     <div class="panel" id="p-pessoas">
       <h2>Disponibilidade por pessoa</h2>
+      <p class="sub">Horas disponíveis = percentual alocado × jornada do dia, somado nos dias úteis, com zero nos dias de férias e feriado.</p>
       <div class="tw">
         <table data-source="p_pessoa" data-row-key="mat">
           <thead><tr><th data-field="nome">Funcionário</th><th data-field="equipe">Equipe</th><th data-field="setor">Setor</th><th class="n" data-field="pct">% alocado</th><th class="n" data-field="dias">Dias úteis</th><th class="n" data-field="dias_ferias">Dias de férias</th><th class="n" data-field="dias_feriado">Dias de feriado</th><th class="n" data-field="h_arquivo">H no relatório</th><th class="n" data-field="h_disp">H disponíveis</th><th data-field="obs">Observação</th></tr></thead>
@@ -697,8 +633,20 @@ a { color: #1f5fc0; }
       </div>
     </div>
 
+    <details id="p-notas">
+      <summary>Como o plano é calculado</summary>
+      <ul>
+        <li>Horas disponíveis: as horas de cada pessoa por dia no relatório de alocação, com zero nos dias de férias e feriado do relatório de exceções e nunca abaixo de zero.</li>
+        <li>Com a opção "Natal e Ano Novo parados para todos", os dias que aparecem como feriado para alguém valem como feriado para todos. A outra opção usa o relatório como está.</li>
+        <li>Programação: as atividades de cada equipe entram na ordem de execução (Sq. Exec.) e consomem as horas disponíveis da equipe dia a dia. Quando acabam as horas antes de 15/02, as atividades que sobram ficam sem fim.</li>
+        <li>Equipes sem ninguém no relatório de alocação (terceiros e equipes de teste): as horas delas ficam espalhadas por igual nos dias úteis do período.</li>
+        <li>Setor: agrupado pelo prefixo do código da equipe (CAL caldeiras, ETC caldeiraria de processo, MTG caldeiraria de montagem, MOE moenda e assim por diante).</li>
+        <li>Horas do relatório: lidas no formato h.mm do sistema, em que 7.30 quer dizer 7h30.</li>
+      </ul>
+    </details>
 
     <h2 class="secao" id="cr-execucao">Execução: OS e apontamento de horas</h2>
+    <p class="lead">Até <b data-draw="cr-t-corte" data-source="c_kpi" data-field="corte" data-row="0">—</b>, a aderência de horas está em <b data-draw="cr-t-ah" data-source="c_kpi" data-field="ader_horas" data-row="0">—</b> e a de execução em <b data-draw="cr-t-ae" data-source="c_kpi" data-field="ader_exec" data-row="0">—</b>. <b data-draw="cr-t-atr" data-source="c_kpi" data-field="atrasadas" data-row="0">—</b> OS passaram do fim previsto sem conclusão.</p>
 
     <div class="panel aviso" id="cr-vazio">
       <h2>A execução espera os arquivos do sistema</h2>
@@ -740,6 +688,7 @@ a { color: #1f5fc0; }
 
     <div class="panel" id="cr-curva" data-embeddable>
       <h2>Horas acumuladas: previsto e apontado</h2>
+      <p class="sub">Horas previstas espalhadas por igual entre o início e o fim de cada OS, somadas por semana.</p>
       <div class="legend">
         <span><i class="sw ln" data-serie="prev"></i>Previsto</span>
         <span><i class="sw ln" data-serie="apont"></i>Apontado</span>
@@ -794,51 +743,105 @@ a { color: #1f5fc0; }
       </div>
     </div>
 
-    <div class="notas">
-      <div class="notas-tit">Notas e fontes</div>
-      <details>
-        <summary>Resumo da aba em texto</summary>
-        <p class="lead">O plano tem <b data-draw="p-t-serv" data-source="p_kpi" data-field="h_servico" data-row="0">—</b> de serviço em <b data-draw="p-t-ativ" data-source="p_kpi" data-field="atividades" data-row="0">—</b> atividades. As equipes próprias têm <b data-draw="p-t-disp" data-source="p_kpi" data-field="h_disp" data-row="0">—</b> disponíveis, e <b data-draw="p-t-falta" data-source="p_kpi" data-field="falta" data-row="0">—</b> delas não fecham o serviço até o fim do período.</p>
-        <p class="lead">Até <b data-draw="cr-t-corte" data-source="c_kpi" data-field="corte" data-row="0">—</b>, a aderência de horas está em <b data-draw="cr-t-ah" data-source="c_kpi" data-field="ader_horas" data-row="0">—</b> e a de execução em <b data-draw="cr-t-ae" data-source="c_kpi" data-field="ader_exec" data-row="0">—</b>. <b data-draw="cr-t-atr" data-source="c_kpi" data-field="atrasadas" data-row="0">—</b> OS passaram do fim previsto sem conclusão.</p>
-      </details>
-      <details>
-        <summary>De onde vêm os dados desta aba</summary>
-        <ul>
-          <li>Primeiro o plano: as atividades da relação do José contra a mão de obra alocada de <span data-draw="p-t-de" data-source="p_kpi" data-field="de" data-row="0">—</span> a <span data-draw="p-t-ate" data-source="p_kpi" data-field="ate" data-row="0">—</span>, já sem férias e feriados. Depois, a execução: OS do sistema e apontamento semanal de horas.</li>
-          <li>As que não fecham primeiro. Término é o dia em que a última atividade da equipe acaba pela programação.</li>
-          <li>Férias e feriados vêm do relatório de exceções, por pessoa. Os treinamentos estão na relação de atividades, por equipe, e as datas são as da programação.</li>
-          <li>Horas disponíveis = percentual alocado × jornada do dia, somado nos dias úteis, com zero nos dias de férias e feriado.</li>
-          <li>Horas previstas espalhadas por igual entre o início e o fim de cada OS, somadas por semana.</li>
-        </ul>
-      </details>
-      <details id="p-notas">
-        <summary>Como o plano é calculado</summary>
-        <ul>
-          <li>Horas disponíveis: as horas de cada pessoa por dia no relatório de alocação, com zero nos dias de férias e feriado do relatório de exceções e nunca abaixo de zero.</li>
-          <li>Com a opção "Natal e Ano Novo parados para todos", os dias que aparecem como feriado para alguém valem como feriado para todos. A outra opção usa o relatório como está.</li>
-          <li>Programação: as atividades de cada equipe entram na ordem de execução (Sq. Exec.) e consomem as horas disponíveis da equipe dia a dia. Quando acabam as horas antes de 15/02, as atividades que sobram ficam sem fim.</li>
-          <li>Equipes sem ninguém no relatório de alocação (terceiros e equipes de teste): as horas delas ficam espalhadas por igual nos dias úteis do período.</li>
-          <li>Setor: agrupado pelo prefixo do código da equipe (CAL caldeiras, ETC caldeiraria de processo, MTG caldeiraria de montagem, MOE moenda e assim por diante).</li>
-          <li>Horas do relatório: lidas no formato h.mm do sistema, em que 7.30 quer dizer 7h30.</li>
-        </ul>
-      </details>
-      <details id="cr-notas">
-        <summary>Como a aderência é calculada</summary>
-        <ul>
-          <li>Data de corte: o dia mais recente que aparece no apontamento de horas. Sem apontamento, é a data de hoje.</li>
-          <li>Horas previstas até o corte: as horas previstas de cada OS são divididas por igual entre os dias do início ao fim previstos, e somam-se os dias até o corte.</li>
-          <li>Aderência de horas: horas apontadas em OS do plano ÷ horas previstas até o corte. Horas apontadas em OS que não estão na lista aparecem à parte.</li>
-          <li>Aderência de execução: OS concluídas ÷ OS cujo fim previsto já passou do corte.</li>
-          <li>Uma OS conta como concluída quando tem data de conclusão ou quando o status do sistema diz concluída, encerrada, finalizada, fechada, executada ou baixada.</li>
-          <li>Atrasada: fim previsto antes do corte e ainda não concluída.</li>
-        </ul>
-      </details>
+    <details id="cr-notas">
+      <summary>Como a aderência é calculada</summary>
+      <ul>
+        <li>Data de corte: o dia mais recente que aparece no apontamento de horas. Sem apontamento, é a data de hoje.</li>
+        <li>Horas previstas até o corte: as horas previstas de cada OS são divididas por igual entre os dias do início ao fim previstos, e somam-se os dias até o corte.</li>
+        <li>Aderência de horas: horas apontadas em OS do plano ÷ horas previstas até o corte. Horas apontadas em OS que não estão na lista aparecem à parte.</li>
+        <li>Aderência de execução: OS concluídas ÷ OS cujo fim previsto já passou do corte.</li>
+        <li>Uma OS conta como concluída quando tem data de conclusão ou quando o status do sistema diz concluída, encerrada, finalizada, fechada, executada ou baixada.</li>
+        <li>Atrasada: fim previsto antes do corte e ainda não concluída.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="aba" id="terceiros" data-tab-panel hidden>
+    <div id="tc-topo">
+      <h2>Serviços de terceiros em Rondon</h2>
+      <p class="sub">Previsto pelas datas de cada etapa, realizado lançado no site, com foto semanal de evidência.</p>
     </div>
+    <p class="sub bad" id="tc-unsaved" hidden>O valor não foi salvo. Entre com uma conta liberada.</p>
+    <div class="cards" id="tc-cartoes">
+      <div class="card" id="tc-c-real" data-embeddable><div class="lbl">Realizado</div><div class="big"><span data-draw="tc-k-real" data-source="tc_resumo" data-field="real" data-where="setor=Todos" class="dash-skeleton">—</span></div><div class="delta"><span data-draw="tc-k-fora">—</span></div></div>
+      <div class="card" id="tc-c-prev" data-embeddable><div class="lbl">Previsto até <span data-draw="tc-hoje">—</span></div><div class="big"><span data-draw="tc-k-prev" data-source="tc_resumo" data-field="previsto" data-where="setor=Todos" class="dash-skeleton">—</span></div><div class="delta">pelas datas de início e fim</div></div>
+      <div class="card" id="tc-c-desv" data-embeddable><div class="lbl">Desvio</div><div class="big"><span data-draw="tc-k-desv" data-source="tc_resumo" data-field="desvio" data-where="setor=Todos" class="dash-skeleton">—</span></div><div class="delta">realizado menos previsto</div></div>
+      <div class="card" id="tc-c-fim" data-embeddable><div class="lbl">Término previsto</div><div class="big"><span data-draw="tc-k-fim" data-source="tc_resumo" data-field="fim" data-where="setor=Todos" class="dash-skeleton">—</span></div><div class="delta">último fim entre os serviços</div></div>
+    </div>
+
+    <div class="panel" id="tc-form-p" hidden>
+      <h2 data-draw="tc-f-tit">—</h2>
+      <form id="tc-form" class="tc-form" novalidate>
+        <div class="larga"><label for="tc-i-titulo">Nome</label><input id="tc-i-titulo" name="titulo" maxlength="200" autocomplete="off"></div>
+        <div class="larga" data-so-grupo><label for="tc-i-descricao">Descrição (escopo, materiais, NR)</label><textarea id="tc-i-descricao" name="descricao" maxlength="1000"></textarea></div>
+        <div data-so-grupo><label for="tc-i-setor">Setor</label><input id="tc-i-setor" name="setor" list="tc-f-setores" maxlength="40" autocomplete="off"><datalist id="tc-f-setores" data-draw="tc-f-setores"></datalist></div>
+        <div data-so-grupo><label for="tc-i-equipe">Equipe</label><select id="tc-i-equipe" name="equipe"><option value="">Sem equipe</option><option value="A">A</option><option value="B">B</option><option value="A e B">A e B</option></select></div>
+        <div data-so-grupo><label for="tc-i-peso">Peso no geral (%)</label><input id="tc-i-peso" name="peso" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="tc-i-inicio">Início</label><input id="tc-i-inicio" name="inicio" type="date"></div>
+        <div><label for="tc-i-fim">Fim</label><input id="tc-i-fim" name="fim" type="date"></div>
+        <div data-so-folha><label for="tc-i-horas">Duração prevista (h)</label><input id="tc-i-horas" name="horas" inputmode="decimal" autocomplete="off"></div>
+        <div data-so-folha><label for="tc-i-pessoas">Pessoas</label><input id="tc-i-pessoas" name="pessoas" inputmode="numeric" autocomplete="off"></div>
+        <div class="larga filters">
+          <button type="submit" class="tc-mini prim">Salvar</button>
+          <button type="button" class="tc-mini" id="tc-f-cancelar">Cancelar</button>
+          <button type="button" class="tc-mini perigo" id="tc-f-apagar" hidden>Apagar</button>
+          <span id="tc-f-confirma" class="filters" hidden><span class="muted">Apagar de vez, junto com as etapas dele?</span><button type="button" class="tc-mini perigo" id="tc-f-sim">Sim, apagar</button><button type="button" class="tc-mini" id="tc-f-nao">Não</button></span>
+          <span class="bad" role="status" data-draw="tc-f-msg"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel" id="tc-fotos-p" hidden>
+      <div class="tblhead">
+        <div><h2>Fotos de evidência</h2><p class="sub" style="margin:0" data-draw="tc-ft-tit">—</p></div>
+        <button type="button" class="tc-mini" id="tc-ft-fechar">Fechar</button>
+      </div>
+      <div class="filters so-edicao">
+        <select class="dash-select" data-draw="tc-ft-sem" aria-label="Semana da foto"></select>
+        <input class="tc-leg" id="tc-ft-leg" type="text" maxlength="200" placeholder="O que a foto mostra (opcional)" aria-label="Legenda da foto">
+        <input type="file" id="tc-ft-arq" class="tc-arq" accept="image/*"><label class="tc-mini prim" for="tc-ft-arq">Tirar ou escolher foto</label>
+      </div>
+      <p class="sub" role="status" data-draw="tc-ft-msg"></p>
+      <div data-draw="tc-ft-ver"></div>
+      <div data-draw="tc-ft-lista" data-source="terceiros_fotos"></div>
+    </div>
+
+    <div class="panel" id="tc-cronograma" data-embeddable>
+      <div class="tblhead">
+        <div class="filters">
+          <div class="tc-seg" role="group" aria-label="Filtro por setor" data-draw="tc-setores"></div>
+          <button type="button" class="tc-mini" id="tc-abrir">Abrir todos</button>
+          <button type="button" class="tc-mini" id="tc-fechar">Fechar todos</button>
+        </div>
+        <button type="button" class="tc-mini so-edicao" id="tc-novo">+ Novo serviço</button>
+      </div>
+      <div class="legend"><span><i class="sw" style="background:color-mix(in srgb, var(--c-prazo) 42%, transparent)"></i>previsto</span><span><i class="sw" style="background:var(--color-ok)"></i>realizado (% da barra)</span><span><i class="sw" style="background:var(--color-bad);width:3px;height:12px;border-radius:0"></i>hoje</span></div>
+      <div class="tc-tw">
+        <table class="tc-tab" data-source="tc_itens" data-row-key="id">
+          <thead><tr><th data-field="setor">Setor</th><th class="tc-fase" data-field="titulo">Serviço e etapa</th><th data-field="equipe">Equipe</th><th class="n" data-field="peso">Peso</th><th class="n" data-field="inicio">Início</th><th class="n" data-field="fim">Fim</th><th class="n" data-field="horas">Horas</th><th class="n" data-field="pessoas">Pessoas</th><th class="n" data-field="hh">HH</th><th class="n" data-field="previsto">% prev.</th><th class="n" data-field="real">% real</th><th data-field="situacao">Situação</th><th class="tc-g" data-draw="tc-gcab"></th><th></th></tr></thead>
+          <tbody data-draw="tc-tb"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <details id="tc-notas">
+      <summary>Como os serviços de terceiros são calculados e lançados</summary>
+      <ul>
+        <li>% previsto da etapa: dias corridos decorridos, contando hoje, sobre a duração, de 0 a 100%.</li>
+        <li>% do serviço: média das etapas ponderada pela duração. Se alguma etapa não tem datas, o previsto sai das datas do serviço e o realizado é a média simples das etapas.</li>
+        <li>% geral: média dos serviços ponderada pelo peso. Serviço sem peso fica fora do geral. Se nenhum serviço do filtro tem peso, vale a média simples.</li>
+        <li>Horas: duração prevista da etapa. HH: horas vezes pessoas. O serviço soma o HH das etapas já preenchidas.</li>
+        <li>Situação: Concluído com 100% real, Atrasado quando o real lançado está abaixo do previsto, Em andamento depois do início e Não iniciado antes dele.</li>
+        <li>Quem entra no site com conta liberada digita horas, pessoas e % real direto na linha, cadastra serviços e etapas e registra as fotos. Quem só pode ver acompanha tudo, sem os campos de lançamento.</li>
+        <li>Fonte da lista: folha de serviços da fábrica (itens 1 a 7) e etapas do economizador da caldeira 1. A folha não tem o item 6.2.</li>
+      </ul>
+    </details>
   </section>
 
   <section class="aba" id="custos" data-tab-panel hidden>
-    <div class="aba-cab" id="k-topo">
-      <div><h2>Custos</h2><p class="fonte">Custos da indústria de Rondon, a partir de <span data-draw="k-inicio">—</span> · arquivo até <span data-draw="k-t-ult">—</span></p></div>
+    <div id="k-topo">
+      <h2>Custos da entressafra</h2>
+      <p class="sub">Lançamentos de custo da indústria de Rondon, na mesma base do e-mail diário “CUSTOS UNIDADES – INDÚSTRIA” (planilha do SPN, linhas que entram no PDF). A entressafra conta a partir de <span data-draw="k-inicio">—</span>, o dia seguinte ao fim da safra.</p>
       <div class="filters">
         <select class="dash-select" id="k-periodo" aria-label="Período">
           <option value="esf">Entressafra</option>
@@ -846,6 +849,7 @@ a { color: #1f5fc0; }
           <option value="tudo">Desde 02/11</option>
         </select>
       </div>
+      <p class="lead">No período, foram lançados <b data-draw="k-t-total" data-source="k_kpi" data-field="total" data-row="0" class="dash-skeleton">—</b>, e o arquivo mais recente vai até <b data-draw="k-t-ult" data-source="k_kpi" data-field="ultima_data" data-row="0" class="dash-skeleton">—</b>.</p>
       <p class="lead muted" data-draw="k-aviso"></p>
     </div>
 
@@ -874,6 +878,7 @@ a { color: #1f5fc0; }
 
     <div class="panel" id="k-semanas" data-embeddable>
       <h2>Custo por semana</h2>
+      <p class="sub">Todas as semanas do arquivo, de segunda a domingo. A parte da entressafra aparece em cor cheia.</p>
       <div class="legend">
         <span><i class="sw" data-serie="safra"></i>Safra</span>
         <span><i class="sw" data-serie="entressafra"></i>Entressafra</span>
@@ -924,66 +929,29 @@ a { color: #1f5fc0; }
       </div>
     </div>
 
-    <div class="notas">
-      <div class="notas-tit">Notas e fontes</div>
-      <details>
-        <summary>Resumo da aba em texto</summary>
-        <p class="lead">No período, foram lançados <b data-draw="k-t-total" data-source="k_kpi" data-field="total" data-row="0" class="dash-skeleton">—</b>, e o arquivo mais recente vai até <b data-draw="k-t-ult" data-source="k_kpi" data-field="ultima_data" data-row="0" class="dash-skeleton">—</b>.</p>
-      </details>
-      <details>
-        <summary>De onde vêm os dados desta aba</summary>
-        <ul>
-          <li>Lançamentos de custo da indústria de Rondon, na mesma base do e-mail diário “CUSTOS UNIDADES – INDÚSTRIA” (planilha do SPN, linhas que entram no PDF). A entressafra conta a partir de <span data-draw="k-inicio">—</span>, o dia seguinte ao fim da safra.</li>
-          <li>Todas as semanas do arquivo, de segunda a domingo. A parte da entressafra aparece em cor cheia.</li>
-        </ul>
-      </details>
-      <details id="k-notas">
-        <summary>De onde vêm estes custos</summary>
-        <ul>
-          <li>Fonte: a planilha Custos_Unidades_safra que chega anexada ao e-mail diário “CUSTOS UNIDADES – INDÚSTRIA”, abas Dados e Dados materiais, só unidade RONDON e só as linhas marcadas para o PDF. É o mesmo total do e-mail.</li>
-          <li>As linhas fora do PDF, quase todas de folha de pagamento, ficam de fora.</li>
-          <li>Entressafra: lançamentos com data a partir do início indicado no topo desta aba. As semanas de novembro e o começo de dezembro aparecem só para comparação.</li>
-          <li>Materiais de estoque é o detalhe por item que a planilha traz. Ele já está dentro do total, não se soma a ele.</li>
-        </ul>
-      </details>
-    </div>
+    <details id="k-notas">
+      <summary>De onde vêm estes custos</summary>
+      <ul>
+        <li>Fonte: a planilha Custos_Unidades_safra que chega anexada ao e-mail diário “CUSTOS UNIDADES – INDÚSTRIA”, abas Dados e Dados materiais, só unidade RONDON e só as linhas marcadas para o PDF. É o mesmo total do e-mail.</li>
+        <li>As linhas fora do PDF, quase todas de folha de pagamento, ficam de fora.</li>
+        <li>Entressafra: lançamentos com data a partir do início indicado no topo desta aba. As semanas de novembro e o começo de dezembro aparecem só para comparação.</li>
+        <li>Materiais de estoque é o detalhe por item que a planilha traz. Ele já está dentro do total, não se soma a ele.</li>
+      </ul>
+    </details>
   </section>
 
   <section class="aba" id="comissionamento" data-tab-panel hidden>
-    <div class="aba-cab" id="cm-topo">
-      <div><h2>Comissionamento</h2><p class="fonte">Cronograma de testes e partida 2027 · Teste macro de start-up 2027</p></div>
+    <div id="cm-topo">
+      <h2>Comissionamento</h2>
+      <p class="sub">Etapas da planilha de start-up e calendário de testes e partida de 2027.</p>
     </div>
-    <p class="aviso-fb" data-draw="cm-aviso" style="display:none"></p>
-
     <div class="cards" id="cm-cartoes">
-      <div class="card destaque-ok">
-        <div class="lbl">Etapas e atividades concluídas</div>
-        <div class="big"><span data-draw="cm-k-conc" class="dash-skeleton">—</span><small> / <span data-draw="cm-k-total">—</span></small></div>
-        <div class="barra fina"><i data-draw="cm-bar" style="background:var(--color-ok)"></i></div>
-        <div class="delta"><span data-draw="cm-k-atr">—</span> atrasadas</div>
-      </div>
-      <div class="card">
-        <div class="lbl">Próxima etapa</div>
-        <div class="big big-txt"><span data-draw="cm-k-prox" class="dash-skeleton">—</span></div>
-        <div class="delta"><span data-draw="cm-k-proxd">—</span></div>
-      </div>
-      <div class="card destaque-prazo">
-        <div class="lbl">Início da safra</div>
-        <div class="big"><span data-draw="cm-k-safra" class="dash-skeleton">—</span></div>
-        <div class="delta">data oficial <span data-draw="cm-k-safrad">—</span></div>
-      </div>
-      <div class="card destaque-seg">
-        <div class="lbl">Atividades de risco, próximos 7 dias</div>
-        <div class="big"><span data-draw="cm-k-risco" class="dash-skeleton">—</span></div>
-        <div class="delta"><span data-draw="cm-k-rtot">—</span> no comissionamento todo</div>
-      </div>
-      <div class="card">
-        <div class="lbl">Bagaço estimado para os testes</div>
-        <div class="big"><span data-draw="cm-k-bag" class="dash-skeleton">—</span></div>
-        <div class="delta">caldeiras 01 e 02, pela planilha de start-up</div>
-      </div>
+      <div class="card" id="cm-c-conc" data-embeddable><div class="lbl">Etapas e atividades concluídas</div><div class="big"><span data-draw="cm-k-conc" data-source="cm_kpi" data-field="concluidas" data-row="0" class="dash-skeleton">—</span> / <span data-draw="cm-k-total" data-source="cm_kpi" data-field="total" data-row="0">—</span></div><div class="barra"><i data-draw="cm-bar" style="background:var(--color-ok)"></i></div><div class="delta"><span data-draw="cm-k-atr" data-source="cm_kpi" data-field="atrasadas" data-row="0">—</span> atrasadas</div></div>
+      <div class="card" id="cm-c-prox" data-embeddable><div class="lbl">Próxima etapa</div><div class="txt"><span data-draw="cm-k-prox" data-source="cm_kpi" data-field="prox_titulo" data-row="0" class="dash-skeleton">—</span></div><div class="delta"><span data-draw="cm-k-proxd" data-source="cm_kpi" data-field="prox_data" data-row="0">—</span></div></div>
+      <div class="card" id="cm-c-safra" data-embeddable><div class="lbl">Início da safra em</div><div class="big"><span data-draw="cm-k-safra" data-source="cm_kpi" data-field="safra_faltam" data-row="0" class="dash-skeleton">—</span></div><div class="delta">data oficial <span data-draw="cm-k-safrad" data-source="cm_kpi" data-field="safra_data" data-row="0">—</span></div></div>
+      <div class="card" id="cm-c-risco" data-embeddable><div class="lbl">Atividades de risco, próximos 7 dias</div><div class="big"><span data-draw="cm-k-risco" data-source="cm_kpi" data-field="risco_7d" data-row="0" class="dash-skeleton">—</span></div><div class="delta"><span data-draw="cm-k-rtot" data-source="cm_kpi" data-field="risco_total" data-row="0">—</span> no comissionamento todo</div></div>
+      <div class="card" id="cm-c-bag" data-embeddable><div class="lbl">Bagaço estimado para os testes</div><div class="big"><span data-draw="cm-k-bag" data-source="cm_kpi" data-field="bagaco" data-row="0" class="dash-skeleton">—</span></div><div class="delta">caldeiras 01 e 02, pela planilha de start-up</div></div>
     </div>
-
     <div class="panel filtrobar">
       <div class="filters">
         <select class="dash-select" id="cm-f-tipo" aria-label="Origem">
@@ -991,7 +959,7 @@ a { color: #1f5fc0; }
           <option value="etapa">Só etapas do start-up</option>
           <option value="atividade">Só calendário de partida</option>
         </select>
-        <select class="dash-select" data-draw="cm-f-area" aria-label="Área"></select>
+        <select class="dash-select" data-draw="cm-f-area" aria-label="Área" data-source="cm_itens"></select>
         <select class="dash-select" id="cm-f-sit" aria-label="Situação">
           <option value="">Todas as situações</option>
           <option value="Não iniciada">Não iniciadas</option>
@@ -1003,156 +971,49 @@ a { color: #1f5fc0; }
       </div>
       <p class="sub" style="margin:0"><span data-draw="cm-n">—</span></p>
     </div>
-
-    <div class="panel" id="cm-gantt-p">
+    <div class="panel" id="cm-gantt-p" data-embeddable>
       <h2>Cronograma da partida</h2>
       <div class="legend">
         <span><i class="sw" style="background:var(--cds-chart-muted)"></i>Não iniciada</span>
         <span><i class="sw" style="background:var(--c-prazo)"></i>Em andamento</span>
         <span><i class="sw" style="background:var(--color-ok)"></i>Concluída</span>
         <span><i class="sw" style="background:var(--color-bad)"></i>Atrasada</span>
-        <span><i class="sw" style="background:transparent;border:1.5px solid var(--c-seg-risco)"></i>⚠ Atividade de risco</span>
+        <span><i class="sw" style="border:1.5px solid var(--c-seg-risco)"></i>⚠ Atividade de risco</span>
         <span>◆ Marco</span>
       </div>
-      <div class="chart" data-draw="cm-gantt"></div>
+      <div class="chart" data-draw="cm-gantt" data-source="cm_itens"></div>
     </div>
-
     <div class="panel" id="cm-lista">
-      <div class="tblhead">
-        <div>
-          <h2>Etapas e atividades</h2>
-          <p class="sub" style="margin:0"><span class="so-edicao">Marque a situação na última coluna. Fica salva para todos que usam o painel.</span></p>
-        </div>
-      </div>
-      <p class="sub bad" id="cm-unsaved" hidden>A situação não foi salva. Confira a conexão com a internet e com o Firebase.</p>
+      <h2>Etapas e atividades</h2>
+      <p class="sub so-edicao">Marque a situação na última coluna. Ela fica salva para todos que abrem o painel.</p>
+      <p class="sub bad" id="cm-unsaved" hidden>A situação não foi salva. Entre com uma conta liberada.</p>
       <div class="tw">
-        <table class="o-tab cm-tab">
-          <thead><tr><th>Datas</th><th>Etapa ou atividade</th><th>Origem</th><th>Área</th><th>Caldeiras</th><th class="n">Bagaço (t)</th><th>Risco</th><th>Situação</th><th class="so-edicao">Marcar</th></tr></thead>
+        <table class="o-tab cm-tab" data-source="cm_itens" data-row-key="id">
+          <thead><tr><th data-field="inicio">Datas</th><th data-field="titulo">Etapa ou atividade</th><th data-field="tipo">Origem</th><th data-field="area">Área</th><th data-field="caldeiras">Caldeiras</th><th class="n" data-field="bagaco_t">Bagaço (t)</th><th data-field="risco">Risco</th><th data-field="situacao">Situação</th><th class="so-edicao">Marcar</th></tr></thead>
           <tbody data-draw="cm-tb"></tbody>
         </table>
       </div>
     </div>
-
-    <div class="notas">
-      <div class="notas-tit">Notas e fontes</div>
-      <details>
-        <summary>De onde vêm as datas</summary>
-        <ul>
-          <li>As etapas, as datas e os marcos vêm do arquivo comissionamento.json, gerado a partir das duas planilhas de partida (o cronograma de start-up e o calendário de testes e partida do ano). A coluna Origem diz de qual planilha veio cada linha.</li>
-          <li>Abas antigas das planilhas, de anos anteriores, ficam de fora. Datas gravadas sem o ano certo foram lidas no ano da partida, conferindo com o calendário.</li>
-          <li>Fim de cada etapa: data de início mais os dias da planilha, contando o dia de início. Etapas sem dias ficam com um dia só.</li>
-          <li>Bagaço: o valor que a planilha de start-up calcula para as etapas com caldeira acesa.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Pontos para conferir entre as duas planilhas</summary>
-        <ul>
-          <li>Quando as duas planilhas não batem (data, ordem ou duração diferente), a etapa mostra o aviso em amarelo na tabela e no Gantt, ao passar o mouse na barra.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Como atualizar</summary>
-        <ul>
-          <li>Situação: escolha na coluna Marcar. Atrasada aparece sozinha quando a data fim passa sem a etapa estar concluída.</li>
-          <li>Datas, etapas, risco e marcos: ficam no arquivo comissionamento.json, no repositório privado de dados. Para mudar, edite o arquivo e a carga automática atualiza o painel, ou suba o arquivo novo pela página Carregar dados. Mandando as planilhas novas no chat, eu gero o arquivo de novo.</li>
-          <li>A área de cada atividade e a marcação de risco foram feitas pelo nome da atividade. Corrija no arquivo o que não estiver certo.</li>
-        </ul>
-      </details>
-    </div>
-  </section>
-
-  <section class="aba" id="terceiros" data-tab-panel hidden>
-    <div class="aba-cab" id="tc-topo">
-      <div><h2>Serviços terceiros em RDN</h2><p class="fonte">Cronograma dos serviços de terceiros da entressafra · previsto pelas datas, realizado lançado no painel · foto semanal de cada subitem</p></div>
-    </div>
-    <p class="aviso-fb" id="tc-aviso" hidden></p>
-
-    <div class="cards" id="tc-cartoes">
-      <div class="card destaque-ok"><div class="lbl">Realizado</div><div class="big"><span id="tc-k-real" class="dash-skeleton">—</span></div><div class="delta" id="tc-k-fora">—</div></div>
-      <div class="card destaque-prazo"><div class="lbl" id="tc-k-prev-l">Previsto até hoje</div><div class="big"><span id="tc-k-prev" class="dash-skeleton">—</span></div><div class="delta">pelas datas de início e fim</div></div>
-      <div class="card"><div class="lbl">Desvio</div><div class="big"><span id="tc-k-desv" class="dash-skeleton">—</span></div><div class="delta">realizado menos previsto</div></div>
-      <div class="card"><div class="lbl">Término previsto</div><div class="big"><span id="tc-k-fim" class="dash-skeleton">—</span></div><div class="delta">último fim entre os serviços</div></div>
-    </div>
-
-    <div class="panel">
-      <div class="tblhead">
-        <div class="filters">
-          <div class="tc-seg" id="tc-setores" role="group" aria-label="Filtro por setor"></div>
-          <button type="button" class="link-aba" id="tc-abrir">Abrir todos</button>
-          <button type="button" class="link-aba" id="tc-fechar">Fechar todos</button>
-        </div>
-        <button type="button" class="link-aba" id="tc-novo">+ Novo serviço</button>
-      </div>
-      <div class="legend"><span><i class="sw" style="background:rgba(91,156,246,.55)"></i>previsto</span><span><i class="sw" style="background:var(--color-ok)"></i>realizado (% da fase)</span><span><i class="sw" style="background:var(--color-bad);width:3px;height:12px"></i>hoje</span></div>
-      <p id="tc-importar" class="muted" hidden>Nenhum serviço cadastrado ainda. Para começar com a lista da folha, importe o arquivo de serviços (JSON):
-        <label class="link-aba" for="tc-imp-arq" style="display:inline-block">Escolher arquivo</label>
-        <input type="file" id="tc-imp-arq" accept="application/json,.json" class="tc-arq"> <span id="tc-imp-msg"></span></p>
-      <div class="tc-tw">
-        <table class="tc-tab">
-          <thead><tr><th class="tc-set">Setor</th><th class="tc-fase">Fase</th><th>Equipe</th><th class="n">Peso</th><th class="n">Início</th><th class="n">Fim</th><th class="n" title="Duração prevista em horas">Duração (h)</th><th class="n">Pessoas</th><th class="n" title="Horas x pessoas">HH</th><th class="n">% Prev.</th><th class="n">% Real</th><th>Status</th><th class="tc-g" id="tc-gcab"></th><th></th></tr></thead>
-          <tbody id="tc-corpo"><tr><td colspan="14" class="muted">Carregando…</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="notas">
-      <div class="notas-tit">Como ler esta aba</div>
-      <details><summary>Como os números são calculados</summary>
-        <ul>
-          <li>% Prev. de cada subitem: dias corridos decorridos (contando hoje) sobre a duração, de 0 a 100%.</li>
-          <li>% de cada serviço: média dos subitens ponderada pela duração. Se algum subitem ainda não tem datas, o previsto sai das datas do serviço e o realizado é a média simples dos subitens.</li>
-          <li>% geral: média dos serviços ponderada pelo peso. Serviço sem peso fica fora do geral; se nenhum serviço do filtro tem peso, vale a média simples.</li>
-          <li>HH previsto: duração em horas x pessoas de cada etapa. O serviço soma o HH das etapas já preenchidas; serviço sem etapas usa as próprias horas e pessoas.</li>
-          <li>Status: Concluído com 100% real; Atrasado quando o % real lançado está abaixo do previsto; Em andamento depois do início; Não iniciado antes.</li>
-        </ul>
-      </details>
-      <details><summary>Como cadastrar e registrar fotos</summary>
-        <ul>
-          <li>"+ Novo serviço" cria um agrupador (nome, descrição, setor, equipe, peso, início e fim). Dentro do serviço aberto, "+ Subitem" cria as etapas.</li>
-          <li>Duração (h), pessoas e % real se digitam direto na linha e ficam gravados para todos.</li>
-          <li>"Fotos" abre as evidências da linha: escolha a semana, escreva o que a foto mostra e toque em "Tirar ou escolher foto". No celular abre a câmera. A foto é reduzida antes de subir.</li>
-          <li>Apagar serviço só para administrador. Apagar foto: quem enviou ou administrador.</li>
-        </ul>
-      </details>
-    </div>
+    <details id="cm-notas">
+      <summary>De onde vêm as datas do comissionamento</summary>
+      <ul>
+        <li>As datas e os marcos vêm das duas planilhas de partida: o cronograma de start-up e o calendário de testes e partida de 2027. A coluna Origem diz de qual planilha veio cada linha.</li>
+        <li>Na planilha de start-up as datas estavam gravadas em 2026. Foram lidas como 2027, porque assim batem com o calendário.</li>
+        <li>Quando as duas planilhas não batem em data, ordem ou duração, a etapa traz o aviso na tabela.</li>
+        <li>Atrasada aparece sozinha quando a data fim passa sem a etapa estar concluída.</li>
+        <li>A área e a marcação de risco foram feitas pelo nome da atividade.</li>
+        <li>Bagaço: o valor que a planilha de start-up calcula para as etapas com caldeira acesa.</li>
+      </ul>
+    </details>
   </section>
 </div>
-
-<dialog class="tc-dlg" id="tc-dlg" aria-labelledby="tc-f-tit">
-  <form id="tc-form" method="dialog">
-    <h3 id="tc-f-tit">Novo serviço</h3>
-    <label for="tc-f-titulo">Nome</label><input id="tc-f-titulo" name="titulo" required maxlength="200">
-    <div data-so-grupo><label for="tc-f-descricao">Descrição (escopo, materiais, NR)</label><textarea id="tc-f-descricao" name="descricao" maxlength="1000"></textarea></div>
-    <div class="tc-lin" data-so-grupo>
-      <div><label for="tc-f-setor">Setor</label><input id="tc-f-setor" name="setor" list="tc-f-setores" maxlength="40"><datalist id="tc-f-setores"></datalist></div>
-      <div><label for="tc-f-turno">Equipe</label><select id="tc-f-turno" name="turno"><option value="">–</option><option>A</option><option>B</option><option>A e B</option></select></div>
-    </div>
-    <div data-so-grupo><label for="tc-f-peso">Peso no geral (%)</label><input id="tc-f-peso" name="peso" type="number" min="0" max="100" step="0.01" inputmode="decimal"></div>
-    <div class="tc-lin">
-      <div><label for="tc-f-inicio">Início</label><input id="tc-f-inicio" name="inicio" type="date"></div>
-      <div><label for="tc-f-fim">Fim</label><input id="tc-f-fim" name="fim" type="date"></div>
-    </div>
-    <div class="tc-lin" id="tc-f-previsao">
-      <div><label for="tc-f-horas">Duração prevista (horas)</label><input id="tc-f-horas" name="horas" type="number" min="0" max="100000" step="any" inputmode="decimal"></div>
-      <div><label for="tc-f-pessoas">Pessoas</label><input id="tc-f-pessoas" name="pessoas" type="number" min="0" max="1000" step="1" inputmode="numeric"></div>
-    </div>
-    <p class="tc-msg" id="tc-f-msg" role="status"></p>
-    <div class="tc-bts"><button type="submit" class="prim">Salvar</button><button type="button" id="tc-f-cancelar">Cancelar</button><button type="button" class="perigo" id="tc-f-apagar" hidden>Apagar</button></div>
-  </form>
-</dialog>
-<dialog class="tc-dlg" id="tc-foto" aria-label="Foto de evidência">
-  <img id="tc-foto-img" alt="Foto de evidência">
-  <p id="tc-foto-txt" class="muted"></p>
-  <div class="tc-bts"><button type="button" id="tc-foto-fechar" class="prim">Fechar</button><button type="button" class="perigo" id="tc-foto-apagar" hidden>Apagar foto</button></div>
-</dialog>
-
 <script>
+(function () {
 window.LOC = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] });
 window.fInt = LOC.format(',d');
 window.fNum = LOC.format(',.2~f');
 window.fH = LOC.format(',.0f');
-window.fBRL = (v) => window.painelSemValores ? '—' : LOC.format('$,.0f')(v);
-window.maisBRL = (v, sep = ' · ') => window.painelSemValores ? '' : sep + fBRL(v); // valor no meio de uma frase
+window.fBRL = (v) => LOC.format('$,.0f')(v);
 window.fPct = (v) => (v == null || !isFinite(v)) ? '—' : LOC.format('.0%')(v);
 window.fData = (s) => s ? String(s).slice(8, 10) + '/' + String(s).slice(5, 7) + '/' + String(s).slice(2, 4) : '';
 window.fDataL = (s) => s ? String(s).slice(8, 10) + '/' + String(s).slice(5, 7) + '/' + String(s).slice(0, 4) : '';
@@ -1168,7 +1029,6 @@ window.ENT = {
     return Array.isArray(d.data) ? d.data : [];
   },
   render(tbody, rows, cols, keyOf, emptyMsg) {
-    if (window.painelSemValores) cols = cols.filter((c) => c.f !== fBRL);
     const trs = rows.map((r) => {
       const tr = document.createElement('tr');
       tr.dataset.key = encodeURIComponent(keyOf(r));
@@ -1233,7 +1093,6 @@ window.ENT = {
   function abrir(id, link) {
     const panels = Array.from(document.querySelectorAll('.ent [data-tab-panel]'));
     if (!panels.some((p) => p.id === id)) return false;
-    if (id === 'custos' && window.painelSemValores) id = 'visao';
     panels.forEach((p) => { p.hidden = p.id !== id; });
     document.querySelectorAll('.ent-tabs [data-tab]').forEach((b) => {
       const on = b.getAttribute('data-tab') === id;
@@ -1243,7 +1102,7 @@ window.ENT = {
     if (link) dash.setLink(id);
     return true;
   }
-  window.abrirAba = (id, link) => { const ok = abrir(id, link); if (ok) window.scrollTo({ top: 0, behavior: 'smooth' }); return ok; };
+  window.abrirAba = (id) => { if (abrir(id, true)) document.querySelectorAll('#topo').forEach((e) => e.scrollIntoView({ block: 'start' })); };
   document.querySelectorAll('.ent-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => abrir(b.getAttribute('data-tab'), true)));
   const h = decodeURIComponent((location.hash || '').slice(1));
   if (h && !abrir(h, false)) {
@@ -1262,6 +1121,7 @@ window.ENT = {
     antes = null;
   });
 })();
+})();
 </script>
 <script src="materiais.js"></script>
 <script src="orcamento.js"></script>
@@ -1269,8 +1129,8 @@ window.ENT = {
 <script src="cronograma.js"></script>
 <script src="custos.js"></script>
 <script src="comissionamento.js"></script>
-<script src="visao.js"></script>
 <script src="terceiros.js"></script>
+<script src="visao.js"></script>
 <script>dash._iniciar();</script>
 <script type="module" src="firebase.js"></script>
 </body>

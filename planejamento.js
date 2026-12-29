@@ -1,3 +1,5 @@
+/* publicado do painel */
+(function () {
 // Planejamento da entressafra: serviços (atividades) × mão de obra (alocação e exceções)
 window.PLAN = (function () {
   const JORN = 530; // minutos de um dia a 100% (8h50), como no relatório de exceções
@@ -5,7 +7,7 @@ window.PLAN = (function () {
   // Decisão 13/12: quem veio no relatório com a jornada calculada sobre 8:00 (ex.: 85% = 6:48)
   // passa a ter a mesma base dos demais, 8:50 (85% = 7:30). Regra geral, sem nomes no código.
   const JORNADA_CORRIGIDA = (a) => { const p = +a.pct, m = +a.min; if (!(p > 0) || !(m > 1)) return null; const b8 = Math.floor(p / 100 * 480), b = Math.floor(p / 100 * JORN); return (b8 !== b && Math.abs(m - b8) <= 1) ? b : null; };
-  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
   const motivoDe = (x) => { const u = norm(x); return u.includes('FERIAS') ? 'Férias' : (u.includes('NATAL') || u.includes('ANO NO')) ? 'Feriado' : String(x || 'Outro'); };
   const mapaEquipes = (equipes) => new Map(equipes.map((e) => [e.equipe, e]));
   const setorDe = (m, t) => (m.get(t) || {}).setor || 'Terceiros e outras equipes';
@@ -348,7 +350,7 @@ dash.calc('p_erros', {
         const r = rows[d3.minIndex(rows, (q) => Math.abs(xs(q.t) - mx))];
         guia.attr('x1', xs(r.t)).attr('x2', xs(r.t)).style('display', null);
         tip.show(ev, [fDataL(r.data), 'Serviço previsto acumulado: ' + fHm(r.prev_acum) + ' (' + fPct(x.dem ? r.prev_acum / x.dem : null) + ')',
-          x.temCap ? 'Horas disponíveis acumuladas: ' + fHm(r.cap_acum) + '' : 'Equipes sem alocação: horas espalhadas por igual',
+          x.temCap ? 'Horas disponíveis acumuladas: ' + fHm(r.cap_acum) : 'Equipes sem alocação: horas espalhadas por igual',
           'No dia: ' + fHm(r.prev) + ' de serviço']);
       })
       .on('mouseleave', () => { guia.style('display', 'none'); tip.hide(); });
@@ -378,7 +380,7 @@ dash.calc('p_erros', {
   dash.draw('p-n-exc', (el) => {
     const l = lExc(); if (!l) { el.textContent = '—'; return; }
     const m = d3.rollups(l, (v) => d3.sum(v, (r) => r.horas), (r) => r.motivo);
-    el.textContent = l.length ? fInt(l.length) + ' lançamentos · ' + m.map(([k, h]) => k + ' ' + fHm(h) + '').join(' · ') : 'Nenhuma exceção com estes filtros.';
+    el.textContent = l.length ? fInt(l.length) + ' lançamentos · ' + m.map(([k, h]) => k + ' ' + fHm(h)).join(' · ') : 'Nenhuma exceção com estes filtros.';
   });
   dash.draw('p-tb-exc', (tb) => {
     const cols = [{ k: 'nome' }, { k: 'equipe', nw: 1 }, { k: 'motivo', nw: 1 }, { k: 'de', nw: 1, f: fData }, { k: 'ate', nw: 1, f: (v) => v ? fData(v) : 'após 15/02' }, { k: 'dias', n: 1, f: (v) => v == null ? '' : fInt(v) }, { k: 'horas', n: 1, f: fHm }];
@@ -408,4 +410,5 @@ dash.calc('p_erros', {
     render(tb, rows, cols, (r) => r.id, 'Nada a apontar.');
     tb.querySelectorAll('tr').forEach((tr, i) => { if (rows[i]) tr.classList.toggle('okrow', !!rows[i].ok); });
   });
+})();
 })();

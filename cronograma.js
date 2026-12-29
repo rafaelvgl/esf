@@ -1,3 +1,5 @@
+/* publicado do painel */
+(function () {
 dash.calc('c_os', {
   title: 'OS com horas previstas e apontadas',
   description: 'Cada OS do plano com as horas previstas até a data de corte, as horas apontadas e a situação (concluída, atrasada, em andamento ou não iniciada).',
@@ -219,4 +221,5 @@ dash.calc('c_curva', {
       })
       .on('mouseleave', () => { guia.style('display', 'none'); tip.hide(); });
   });
+})();
 })();

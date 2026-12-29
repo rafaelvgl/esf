@@ -1,3 +1,5 @@
+/* publicado do painel */
+(function () {
 window.INICIO_ESF = '2026-12-12';
 
 dash.calc('k_kpi', {
@@ -158,4 +160,5 @@ dash.calc('k_itens', {
         .on('mouseleave', () => tip.hide());
     });
   });
+})();
 })();

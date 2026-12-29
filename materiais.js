@@ -1,3 +1,5 @@
+/* publicado do painel */
+(function () {
 window.MAT = window.MAT || { grupo: '', sol: '' };
 window.PEND = ['Sem saldo / ressuprimento', 'RC / aprovação', 'Pedido emitido', 'Pronto p/ retirada'];
 window.ORDEM = ['Entregue', 'Pronto p/ retirada', 'Pedido emitido', 'RC / aprovação', 'Sem saldo / ressuprimento', 'Cancelado'];
@@ -128,13 +130,38 @@ dash.calc('m_cc', {
     render(tb, rows, cols, (r) => r.cc);
   });
 
+  function mudancas() {
+    const d = dash.data('materiais');
+    return d.status === 'ok' && Array.isArray(d.data) ? d.data.filter((r) => r.mudanca !== 'igual') : null;
+  }
+  function mudFiltradas() {
+    const s = window.MAT.mSol || '', g = window.MAT.mGrupo || '';
+    return (mudancas() || []).filter((r) => (!s || r.solicitante === s) && (!g || r.grupo === g));
+  }
+  function refreshMud() { dash.draw('m-mud-rows'); dash.draw('m-n-mud'); }
+  document.querySelectorAll('#m-fm-grupo').forEach((sel) => {
+    sel.value = window.MAT.mGrupo || '';
+    sel.addEventListener('change', () => { window.MAT.mGrupo = sel.value; refreshMud(); });
+  });
+  dash.draw('m-fm-sol', (sel) => {
+    const nomes = Array.from(new Set((mudancas() || []).map((r) => r.solicitante).filter(Boolean))).sort();
+    sel.replaceChildren(new Option('Todos os solicitantes', ''), ...nomes.map((n) => new Option(n, n)));
+    sel.value = window.MAT.mSol || '';
+    sel.onchange = () => { window.MAT.mSol = sel.value; refreshMud(); };
+  });
+  dash.draw('m-n-mud', (el) => {
+    const m = mudancas();
+    if (!m) { el.textContent = '—'; return; }
+    const f = mudFiltradas();
+    el.textContent = fInt(f.length) + ' de ' + fInt(m.length) + ' linhas · ' + fBRL(d3.sum(f, (r) => +r.valor_est || 0));
+  });
   dash.draw('m-mud-rows', (tb) => {
     const cols = [{ k: 'solicitacao', nw: 1 }, { k: 'descricao' }, { k: 'solicitante', nw: 1 },
       { k: 'situacao_ant', f: (v) => v || 'nova linha' }, { k: 'situacao', sw: corGrupo }, { k: 'valor_est', n: 1, f: fBRL }];
-    const rows = rowsOf(tb, 'materiais', cols.length); if (!rows) return;
-    const m = rows.filter((r) => r.mudanca !== 'igual')
+    if (!rowsOf(tb, 'materiais', cols.length)) return;
+    const m = mudFiltradas()
       .sort((a, b) => ORDEM.indexOf(a.grupo) - ORDEM.indexOf(b.grupo) || (+b.valor_est) - (+a.valor_est));
-    render(tb, m, cols, (r) => r.linha, 'Nenhuma linha mudou de situação.');
+    render(tb, m, cols, (r) => r.linha, window.MAT.mSol || window.MAT.mGrupo ? 'Nenhuma linha com estes filtros.' : 'Nenhuma linha mudou de situação.');
   });
 
   function lista() {
@@ -161,7 +188,7 @@ dash.calc('m_cc', {
 
   dash.draw('m-n-lista', (el) => {
     const l = lista();
-    el.textContent = l ? fInt(l.length) + ' linhas' + maisBRL(d3.sum(l, (r) => +r.valor_est)) : '—';
+    el.textContent = l ? fInt(l.length) + ' linhas · ' + fBRL(d3.sum(l, (r) => +r.valor_est)) : '—';
   });
 
   dash.draw('m-tb-lista', (tb) => {
@@ -173,7 +200,7 @@ dash.calc('m_cc', {
     render(tb, lista(), cols, (r) => r.linha, 'Nenhuma linha com estes filtros.');
   });
 
-  const linhasTip = (titulo, r) => [titulo, ...SERIES.filter(([k]) => r[k]).map(([k, , lb]) => `${lb}: ${fInt(r[k])}`), `Total: ${fInt(r.total)} linhas${maisBRL(r.valor)}`];
+  const linhasTip = (titulo, r) => [titulo, ...SERIES.filter(([k]) => r[k]).map(([k, , lb]) => `${lb}: ${fInt(r[k])}`), `Total: ${fInt(r.total)} linhas · ${fBRL(r.valor)}`];
 
   dash.draw('m-ch-solic', (el) => {
     const d = dash.data('m_solic');
@@ -235,4 +262,5 @@ dash.calc('m_cc', {
         .on('mouseleave', () => tip.hide());
     });
   });
+})();
 })();

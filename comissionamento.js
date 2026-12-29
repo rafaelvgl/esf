@@ -1,10 +1,10 @@
-// Aba Comissionamento: etapas do start-up, calendário de partida e marcos.
-// Dados: dataset "comissionamento" (linhas tipo etapa, atividade e marco) e a situação marcada
-// no painel, guardada em comissionamento_status (uma linha por etapa, só o campo status).
+/* publicado do painel */
+(function () {
+// Comissionamento: etapas do start-up, calendário de partida e marcos.
+// Datas: dataset "comissionamento". Situação: marcada no painel e guardada em cm_status, um documento por etapa.
 
 window.ESF = window.ESF || (function () {
-  const q = new URLSearchParams(location.search).get('hoje'); // ?hoje=AAAA-MM-DD, só para conferir o painel em outra data
-  const hoje = /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const t = (s) => Date.parse(String(s).slice(0, 10) + 'T00:00:00Z');
   const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
   return {
@@ -24,30 +24,36 @@ window.h = window.h || function (tag, attrs, ...filhos) {
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v === true ? '' : v);
   }
-  for (const f of filhos.flat()) if (f != null && f !== false) el.append(f instanceof Node ? f : document.createTextNode(String(f)));
+  for (const f of filhos.flat()) if (f != null && f !== false && f !== '') el.append(f instanceof Node ? f : document.createTextNode(String(f)));
   return el;
 };
+
+// Lançamento de dados só no site (lá existe window.PONTE), para quem entra com conta liberada.
+// No painel os números são só de leitura; quem edita o painel vê o botão Publicar no site.
+window.EDITA = window.EDITA || { pode: false, assets: null, noSite: !!window.PONTE };
+(async () => {
+  try {
+    const a = await claude.use('assets');
+    if (!a) return;
+    if (!EDITA.noSite) { document.querySelectorAll('.ent').forEach((e) => e.classList.add('editor')); return; }
+    EDITA.pode = true; EDITA.assets = a;
+    document.querySelectorAll('.ent').forEach((e) => e.classList.add('edita'));
+    ['tc-tb', 'tc-ft-lista', 'tc-ft-ver', 'cm-tb', 'o-tb'].forEach((n) => dash.draw(n));
+  } catch (e) { /* só leitura */ }
+})();
 
 window.CM = {
   SITUACOES: ['Não iniciada', 'Em andamento', 'Concluída'],
   COR: { 'Concluída': 'var(--color-ok)', 'Em andamento': 'var(--c-prazo)', 'Atrasada': 'var(--color-bad)', 'Não iniciada': 'var(--cds-chart-muted)' },
-  TIPO: { etapa: 'Etapa do start-up', atividade: 'Calendário de partida', marco: 'Marco da entressafra' },
-  erroStatus: null
+  TIPO: { etapa: 'Etapa do start-up', atividade: 'Calendário de partida', marco: 'Marco da entressafra' }
 };
-
-// Situação marcada no painel. Se a regra do Firestore ainda não foi publicada, vem vazia.
-function cmStatus() {
-  const d = dash.data('comiss_status');
-  CM.erroStatus = d.status === 'error' ? d.error : null;
-  return new Map(d.status === 'ok' && Array.isArray(d.data) ? d.data.map((r) => [r.id, r.status]) : []);
-}
 
 dash.calc('cm_itens', {
   title: 'Etapas e atividades do comissionamento',
   description: 'Cada etapa do start-up, atividade do calendário de partida e marco, com datas, área, risco e situação (marcada no painel ou calculada pela data).',
-  inputs: ['comissionamento'],
-  fn: (rows) => {
-    const st = cmStatus();
+  inputs: ['comissionamento', 'cm_status'],
+  fn: (rows, situacoes) => {
+    const st = new Map((situacoes || []).map((r) => [String(r.id), r.status]));
     const hoje = ESF.hoje;
     return rows.filter((r) => r && r.id && r.inicio).map((r) => {
       const inicio = String(r.inicio).slice(0, 10);
@@ -145,12 +151,6 @@ dash.calc('marcos', {
     sel.onchange = () => dash.setParams({ ...dash.params(), cm_area: sel.value });
   });
 
-  dash.draw('cm-aviso', (el) => {
-    dash.data('cm_itens');
-    el.style.display = CM.erroStatus ? '' : 'none';
-    el.textContent = CM.erroStatus ? 'A situação das etapas ainda não pode ser salva nem lida: falta publicar a regra nova do Firestore (coleção esf2627_comissionamento_status). As datas aparecem normalmente.' : '';
-  });
-
   dash.draw('cm-n', (el) => {
     const d = dash.data('cm_itens');
     if (d.status !== 'ok') { el.textContent = '—'; return; }
@@ -161,7 +161,7 @@ dash.calc('marcos', {
   // Gráfico de Gantt: uma linha por etapa ou atividade, cor pela situação, hoje em linha tracejada.
   dash.draw('cm-gantt', (el) => {
     const d = dash.data('cm_itens');
-    if (!ENT.estado(el, d, 'Sem etapas carregadas. Carregue o arquivo comissionamento.json.')) return;
+    if (!ENT.estado(el, d, 'Sem etapas carregadas.')) return;
     const rows = filtrar(d.data);
     if (!rows.length) { el.replaceChildren(h('p', { class: 'muted' }, 'Nenhuma etapa com estes filtros.')); return; }
     const W = Math.max(320, el.clientWidth || 800);
@@ -177,7 +177,7 @@ dash.calc('marcos', {
     svg.append('g').selectAll('text').data(semanas).join('text')
       .attr('x', (s) => x(s) + 3).attr('y', 12).text((s) => fDM(s.toISOString()));
     const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${T + i * RH})`);
-    g.append('rect').attr('x', 0).attr('width', W).attr('y', 0).attr('height', RH).attr('fill', (r, i) => i % 2 ? 'transparent' : 'rgba(20,30,45,.03)');
+    g.append('rect').attr('x', 0).attr('width', W).attr('y', 0).attr('height', RH).attr('fill', (r, i) => i % 2 ? 'transparent' : 'var(--pan2)');
     const maxc = estreito ? 20 : 46;
     g.append('text').attr('x', 6).attr('y', RH / 2 + 4).attr('class', (r) => r.tipo === 'etapa' ? 'strong' : null)
       .text((r) => (r.risco ? '⚠ ' : '') + (r.titulo.length > maxc ? r.titulo.slice(0, maxc - 1) + '…' : r.titulo));
@@ -207,15 +207,20 @@ dash.calc('marcos', {
     if (!rows) return;
     const lista = filtrar(rows);
     const trs = lista.map((r) => {
-      const sel = h('select', { class: 'cm-sit', 'aria-label': 'Situação de ' + r.titulo, disabled: !!CM.erroStatus },
-        ...CM.SITUACOES.map((s) => h('option', { value: s }, s)));
-      sel.value = r.marcado || 'Não iniciada';
-      sel.addEventListener('change', async () => {
-        sel.disabled = true;
-        try { await window.painelStore.gravar('comissionamento_status', r.id, { status: sel.value }); document.getElementById('cm-unsaved').hidden = true; }
-        catch (e) { console.error(e); document.getElementById('cm-unsaved').hidden = false; sel.value = r.marcado || 'Não iniciada'; }
-        sel.disabled = !!CM.erroStatus;
-      });
+      let sel = '';
+      if (EDITA.pode) {
+        sel = h('select', { class: 'cm-sit', 'aria-label': 'Marcar a situação de ' + r.titulo },
+          ...CM.SITUACOES.map((s) => h('option', { value: s }, s)));
+        sel.value = r.marcado || 'Não iniciada';
+        sel.addEventListener('change', async () => {
+          let ok = true;
+          sel.disabled = true;
+          try { const db = await claude.use('db'); await db.doc('data/comissionamento/status/' + r.id).set({ status: sel.value }); }
+          catch (e) { ok = false; sel.value = r.marcado || 'Não iniciada'; }
+          sel.disabled = false;
+          document.querySelectorAll('#cm-unsaved').forEach((p) => { p.hidden = ok; });
+        });
+      }
       return h('tr', { 'data-key': r.id },
         h('td', { class: 'nw', 'data-l': 'Datas' }, fDM(r.inicio) + (r.fim !== r.inicio ? ' a ' + fDM(r.fim) : ''), h('div', { class: 'muted' }, ESF.semana(r.inicio) + ' · ' + quando(r.faltam))),
         h('td', { 'data-l': 'Etapa' }, r.marco ? h('span', { class: 'tag tag-marco' }, 'marco') : '', ' ', r.titulo, r.obs ? h('div', { class: 'warn' }, r.obs) : ''),
@@ -230,4 +235,5 @@ dash.calc('marcos', {
     if (!trs.length) trs.push(h('tr', {}, h('td', { colspan: 9, class: 'muted' }, 'Nenhum item com estes filtros.')));
     tb.replaceChildren(...trs);
   });
+})();
 })();

@@ -7,12 +7,22 @@ O site (GitHub Pages ou Firebase Hosting) só tem o código. Os dados ficam no F
 
 - `index.html`: o painel. Pede login com conta Google.
 - `carregar-dados.html`: página do administrador para subir os arquivos da semana e liberar contas.
+- `ponte.js`, `publicar/`: publicação a partir do painel (veja abaixo).
 - `dash-lite.js`: faz os cálculos, desenha e guarda os filtros de cada pessoa no navegador.
 - `materiais.js`, `orcamento.js`, `planejamento.js`, `cronograma.js`, `custos.js`, `comissionamento.js`, `visao.js`, `terceiros.js`: uma parte do painel cada.
 - `firebase.js`, `fb-comum.js` e `firebase-config.js`: login e conexão com o Firestore.
 - `firestore.rules` e `firebase.json`: regras do banco e configuração do Firebase Hosting.
 
 Os arquivos de dados vêm num pacote separado e **não vão para o GitHub**. Eles entram pelo `carregar-dados.html`.
+
+## Publicação a partir do painel
+
+O HTML deste site vem do painel "Entressafra 26/27 – Rondon". O botão **Publicar no site**, no painel, grava um pedido; o Claude confere e sobe os arquivos.
+
+- `publicar/montar.py`: junta o HTML do painel com a casca do site (`publicar/casca.html`, com o login) e reprova se houver nome completo, matrícula, e-mail, valor em R$ escrito, dado embutido, endereço externo ou acesso ao login. É um filtro, não uma garantia.
+- `ponte.js`: liga o HTML do painel ao Firestore. Os lançamentos são feitos aqui no site, com conta liberada.
+- `publicar/copiar_dados.py`: leva os lançamentos do site para a cópia mostrada no painel.
+- `index.html` e os `.js` das abas são gerados. Não editar à mão: a próxima publicação substitui. Mudança na casca, na ponte ou no Firebase continua sendo feita aqui.
 
 ## 1. Firebase
 

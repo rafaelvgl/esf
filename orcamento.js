@@ -1,3 +1,5 @@
+/* publicado do painel */
+(function () {
 window.ORC = window.ORC || { busca: '' };
 window.ORC_CHEGOU = ['Entregue', 'Pronto p/ retirada'];
 window.ORC_CAMINHO = ['Pedido emitido', 'RC / aprovação', 'Sem saldo / ressuprimento'];
@@ -199,7 +201,7 @@ dash.draw('o-eq-lista', (dl) => {
 dash.draw('o-n', (el) => {
   const l = orcFiltradas();
   if (!l) { el.textContent = '—'; return; }
-  el.textContent = fInt(l.length) + (l.length === 1 ? ' linha' : ' linhas') + maisBRL(d3.sum(l, (r) => r.v_total));
+  el.textContent = fInt(l.length) + (l.length === 1 ? ' linha' : ' linhas') + ' · ' + fBRL(d3.sum(l, (r) => r.v_total));
 });
 
 dash.draw('o-tb', {
@@ -242,7 +244,7 @@ dash.draw('o-tb', {
         t.append(b, document.createTextNode(' · ' + g.setor));
         const sv = document.createElement('div'); sv.className = 'muted o-grp-s'; sv.textContent = g.servico || '';
         const rs = document.createElement('div'); rs.className = 'muted o-grp-s';
-        rs.textContent = fInt(g.linhas.length) + (g.linhas.length === 1 ? ' material' : ' materiais') + maisBRL(d3.sum(g.linhas, (r) => r.v_total)) +
+        rs.textContent = fInt(g.linhas.length) + (g.linhas.length === 1 ? ' material' : ' materiais') + ' · ' + fBRL(d3.sum(g.linhas, (r) => r.v_total)) +
           ' · ' + fInt(nCh) + ' chegaram' + (eqs.length ? ' · Equipe: ' + eqs.join(', ') : '');
         gh.td.replaceChildren(t, ...(g.servico ? [sv] : []), rs);
       }
@@ -257,13 +259,13 @@ dash.draw('o-tb', {
           inp.type = 'text'; inp.className = 'o-eq'; inp.setAttribute('list', 'o-eq-lista');
           inp.setAttribute('aria-label', 'Equipe que vai usar este material'); inp.placeholder = 'Equipe';
           inp.autocomplete = 'off'; inp.spellcheck = false; inp.maxLength = 20;
-          if (window.painelSoLeitura) { inp.readOnly = true; inp.tabIndex = -1; inp.placeholder = '–'; }
           inp.addEventListener('change', () => orcSalvar(inp.dataset.id, inp.value, inp));
           inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') inp.blur(); });
           tds[3].append(inp);
           it = { tr, tds, inp, sig: '' };
           made.linhas.set(r.id, it);
         }
+        it.inp.disabled = !(window.EDITA && EDITA.pode); // equipe se digita no site
         const sig = [r.cod, r.material, r.qtde, r.un, r.v_total, r.grupo, r.situacao, r.solicitacao, r.vinculo, r.qtde_fup].join('|');
         if (sig !== it.sig) {
           it.sig = sig;
@@ -302,3 +304,4 @@ dash.draw('o-tb', {
     if (!igual) tb.replaceChildren(...out);
   }
 });
+})();
