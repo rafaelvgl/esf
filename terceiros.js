@@ -2,6 +2,7 @@
 // filtro por setor, cadastro de serviços e subitens, horas, pessoas e HH previstos, % real e foto semanal de cada subitem.
 // Dados (Firestore, só para contas liberadas; sem login, a cópia aberta sem o campo "por"):
 //   terceiros       uma linha por serviço (tipo "grupo") ou subitem (tipo "sub", com pai)
+//                   (o campo turno guarda a equipe, A ou B; o nome ficou o original)
 //   terceiros_fotos uma foto por documento (JPEG reduzido), ligada à linha e à semana
 (function () {
   const COL = 'terceiros', COL_FOTOS = 'terceiros_fotos';

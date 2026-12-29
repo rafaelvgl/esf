@@ -1089,7 +1089,7 @@ a { color: #1f5fc0; }
         <input type="file" id="tc-imp-arq" accept="application/json,.json" class="tc-arq"> <span id="tc-imp-msg"></span></p>
       <div class="tc-tw">
         <table class="tc-tab">
-          <thead><tr><th class="tc-set">Setor</th><th class="tc-fase">Fase</th><th>Turno</th><th class="n">Peso</th><th class="n">Início</th><th class="n">Fim</th><th class="n" title="Duração prevista em horas">Duração (h)</th><th class="n">Pessoas</th><th class="n" title="Horas x pessoas">HH</th><th class="n">% Prev.</th><th class="n">% Real</th><th>Status</th><th class="tc-g" id="tc-gcab"></th><th></th></tr></thead>
+          <thead><tr><th class="tc-set">Setor</th><th class="tc-fase">Fase</th><th>Equipe</th><th class="n">Peso</th><th class="n">Início</th><th class="n">Fim</th><th class="n" title="Duração prevista em horas">Duração (h)</th><th class="n">Pessoas</th><th class="n" title="Horas x pessoas">HH</th><th class="n">% Prev.</th><th class="n">% Real</th><th>Status</th><th class="tc-g" id="tc-gcab"></th><th></th></tr></thead>
           <tbody id="tc-corpo"><tr><td colspan="14" class="muted">Carregando…</td></tr></tbody>
         </table>
       </div>
@@ -1108,7 +1108,7 @@ a { color: #1f5fc0; }
       </details>
       <details><summary>Como cadastrar e registrar fotos</summary>
         <ul>
-          <li>"+ Novo serviço" cria um agrupador (nome, descrição, setor, turno, peso, início e fim). Dentro do serviço aberto, "+ Subitem" cria as etapas.</li>
+          <li>"+ Novo serviço" cria um agrupador (nome, descrição, setor, equipe, peso, início e fim). Dentro do serviço aberto, "+ Subitem" cria as etapas.</li>
           <li>Duração (h), pessoas e % real se digitam direto na linha e ficam gravados para todos.</li>
           <li>"Fotos" abre as evidências da linha: escolha a semana, escreva o que a foto mostra e toque em "Tirar ou escolher foto". No celular abre a câmera. A foto é reduzida antes de subir.</li>
           <li>Apagar serviço só para administrador. Apagar foto: quem enviou ou administrador.</li>
@@ -1125,7 +1125,7 @@ a { color: #1f5fc0; }
     <div data-so-grupo><label for="tc-f-descricao">Descrição (escopo, materiais, NR)</label><textarea id="tc-f-descricao" name="descricao" maxlength="1000"></textarea></div>
     <div class="tc-lin" data-so-grupo>
       <div><label for="tc-f-setor">Setor</label><input id="tc-f-setor" name="setor" list="tc-f-setores" maxlength="40"><datalist id="tc-f-setores"></datalist></div>
-      <div><label for="tc-f-turno">Turno</label><select id="tc-f-turno" name="turno"><option value="">–</option><option>A</option><option>B</option><option>A e B</option></select></div>
+      <div><label for="tc-f-turno">Equipe</label><select id="tc-f-turno" name="turno"><option value="">–</option><option>A</option><option>B</option><option>A e B</option></select></div>
     </div>
     <div data-so-grupo><label for="tc-f-peso">Peso no geral (%)</label><input id="tc-f-peso" name="peso" type="number" min="0" max="100" step="0.01" inputmode="decimal"></div>
     <div class="tc-lin">
