@@ -439,6 +439,7 @@ dash.calc('tc_resumo', {
   clicar('#tc-f-sim', apagar);
   clicar('#tc-ft-fechar', () => { TC.foto = null; mostrar('#tc-fotos-p', false); });
   document.querySelectorAll('#tc-form').forEach((f) => f.addEventListener('submit', salvar));
-  document.querySelectorAll('#tc-ft-arq').forEach((a) => a.addEventListener('change', () => enviarFoto(a)));
+  // Dois botões: no Android, sem "capture" o celular abre só a galeria.
+  document.querySelectorAll('#tc-ft-cam, #tc-ft-arq').forEach((a) => a.addEventListener('change', () => enviarFoto(a)));
 })();
 })();

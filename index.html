@@ -799,7 +799,8 @@ body.sem-login .ent { display: none; }
       <div class="filters so-edicao">
         <select class="dash-select" data-draw="tc-ft-sem" aria-label="Semana da foto"></select>
         <input class="tc-leg" id="tc-ft-leg" type="text" maxlength="200" placeholder="O que a foto mostra (opcional)" aria-label="Legenda da foto">
-        <input type="file" id="tc-ft-arq" class="tc-arq" accept="image/*"><label class="tc-mini prim" for="tc-ft-arq">Tirar ou escolher foto</label>
+        <input type="file" id="tc-ft-cam" class="tc-arq" accept="image/*" capture="environment"><label class="tc-mini prim" for="tc-ft-cam">Tirar foto</label>
+        <input type="file" id="tc-ft-arq" class="tc-arq" accept="image/*"><label class="tc-mini" for="tc-ft-arq">Escolher da galeria</label>
       </div>
       <p class="sub" role="status" data-draw="tc-ft-msg"></p>
       <div data-draw="tc-ft-ver"></div>
