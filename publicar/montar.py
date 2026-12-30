@@ -15,7 +15,7 @@ O texto do painel é dado: este script não executa nada dele.
 import argparse, json, pathlib, re, sys, unicodedata
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-SO_PAINEL = {'publicar.js'}                      # fica só no painel
+SO_PAINEL = {'publicar.js', 'materiais_base.js'}  # ficam só no painel; no site os materiais vêm do Firestore
 DO_SITE = {'dash-lite.js', 'ponte.js', 'firebase.js', 'fb-comum.js', 'firebase-config.js', 'publico.js'}
 MARCAS = [(r'<!-- só no painel: início -->.*?<!-- só no painel: fim -->', ''),
           (r'/\* só no painel: início \*/.*?/\* só no painel: fim \*/', '')]
